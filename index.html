@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ALIEN — Dernier Signal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --acid-green: #39ff14;
+  --acid-dim: #1a7a0a;
+  --blood-red: #cc0000;
+  --warning-amber: #ff6600;
+  --cold-blue: #0088cc;
+  --xeno-purple: #6600aa;
+  --bg-dark: #0a0a0c;
+  --bg-panel: #111115;
+  --bg-card: #1a1a20;
+  --text-main: #c8c8d0;
+  --text-bright: #e8e8f0;
+  --text-dim: #666680;
+  --border: #2a2a35;
+  --glow-green: 0 0 10px rgba(57,255,20,0.3);
+  --glow-red: 0 0 10px rgba(204,0,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCANLINE OVERLAY */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--acid-dim); border-radius: 3px; }
+
+/* TITLE SCREEN */
+#titleScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+#titleScreen::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(57,255,20,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, rgba(102,0,170,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(0,136,204,0.03) 0%, transparent 50%);
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes bgPulse {
+  0% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.title-alien {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 900;
+  letter-spacing: 0.4em;
+  color: var(--acid-green);
+  text-shadow:
+    0 0 20px rgba(57,255,20,0.6),
+    0 0 60px rgba(57,255,20,0.3),
+    0 0 100px rgba(57,255,20,0.1);
+  position: relative;
+  z-index: 1;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  0% { text-shadow: 0 0 20px rgba(57,255,20,0.6), 0 0 60px rgba(57,255,20,0.3); }
+  100% { text-shadow: 0 0 30px rgba(57,255,20,0.8), 0 0 80px rgba(57,255,20,0.4), 0 0 120px rgba(57,255,20,0.2); }
+}
+
+.title-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  margin-top: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.title-tagline {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--warning-amber);
+  margin-top: 30px;
+  opacity: 0.8;
+  letter-spacing: 0.15em;
+  position: relative;
+  z-index: 1;
+  animation: blink 4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.8; }
+  90% { opacity: 0.2; }
+}
+
+.title-deco {
+  width: 300px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--acid-green), transparent);
+  margin: 25px auto;
+  position: relative;
+  z-index: 1;
+}
+
+.start-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 15px 50px;
+  background: transparent;
+  color: var(--acid-green);
+  border: 2px solid var(--acid-green);
+  cursor: pointer;
+  margin-top: 40px;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s;
+  text-transform: uppercase;
+}
+
+.start-btn:hover {
+  background: rgba(57,255,20,0.1);
+  box-shadow: var(--glow-green), inset 0 0 20px rgba(57,255,20,0.1);
+  transform: scale(1.05);
+}
+
+/* CLASS SELECTION */
+#classScreen {
+  display: none;
+  min-height: 100vh;
+  padding: 30px 20px;
+}
+
+.screen-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--acid-green);
+  text-align: center;
+  letter-spacing: 0.2em;
+  margin-bottom: 10px;
+}
+
+.screen-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 15px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.class-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.class-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--acid-dim);
+  transition: all 0.3s;
+}
+
+.class-card:hover {
+  border-color: var(--acid-green);
+  transform: translateX(5px);
+}
+
+.class-card:hover::before {
+  background: var(--acid-green);
+  box-shadow: 0 0 15px rgba(57,255,20,0.5);
+}
+
+.class-card.selected {
+  border-color: var(--acid-green);
+  background: rgba(57,255,20,0.05);
+}
+
+.class-card.selected::before {
+  background: var(--acid-green);
+  width: 4px;
+  box-shadow: 0 0 15px rgba(57,255,20,0.5);
+}
+
+.class-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.class-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 5px;
+}
+
+.class-desc {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.class-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.class-stat {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  background: rgba(57,255,20,0.1);
+  border: 1px solid rgba(57,255,20,0.2);
+  color: var(--acid-green);
+}
+
+/* NAME INPUT */
+#nameSection {
+  display: none;
+  text-align: center;
+  margin-top: 30px;
+}
+
+#nameInput {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem;
+  padding: 12px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--acid-green);
+  text-align: center;
+  width: 280px;
+  outline: none;
+  letter-spacing: 0.1em;
+}
+
+#nameInput:focus {
+  border-color: var(--acid-green);
+  box-shadow: var(--glow-green);
+}
+
+#nameInput::placeholder { color: var(--text-dim); }
+
+.confirm-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 12px 40px;
+  background: transparent;
+  color: var(--acid-green);
+  border: 2px solid var(--acid-green);
+  cursor: pointer;
+  margin-top: 15px;
+  letter-spacing: 0.15em;
+  transition: all 0.3s;
+}
+
+.confirm-btn:hover {
+  background: rgba(57,255,20,0.15);
+  box-shadow: var(--glow-green);
+}
+
+/* GAME SCREEN */
+#gameScreen {
+  display: none;
+  min-height: 100vh;
+}
+
+/* HUD */
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-dark) 80%, transparent 100%);
+  padding: 10px 15px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.hud-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.75rem;
+  color: var(--acid-green);
+  letter-spacing: 0.1em;
+}
+
+.hud-chapter {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.hud-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-bar-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  width: 55px;
+  text-align: right;
+}
+
+.hud-bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.hud-bar-fill.health { background: linear-gradient(90deg, var(--blood-red), #ff2222); }
+.hud-bar-fill.stress { background: linear-gradient(90deg, var(--warning-amber), #ff8800); }
+.hud-bar-fill.ammo { background: linear-gradient(90deg, var(--cold-blue), #00aaee); }
+.hud-bar-fill.oxygen { background: linear-gradient(90deg, #00cc88, #00ffaa); }
+
+.hud-bar-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  width: 35px;
+}
+
+/* INVENTORY TOGGLE */
+.inv-toggle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--acid-green);
+  background: none;
+  border: 1px solid var(--acid-dim);
+  padding: 4px 12px;
+  cursor: pointer;
+  margin-top: 6px;
+  display: block;
+  margin-left: auto;
+  transition: all 0.2s;
+}
+
+.inv-toggle:hover {
+  border-color: var(--acid-green);
+  background: rgba(57,255,20,0.1);
+}
+
+.inventory-panel {
+  display: none;
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.inventory-panel.open { display: block; }
+
+.inv-item {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-main);
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  justify-content: space-between;
+}
+
+.inv-item-name { color: var(--acid-green); }
+.inv-item-desc { color: var(--text-dim); font-size: 0.65rem; }
+
+/* CHAPTER CONTENT */
+.chapter-area {
+  padding: 20px 15px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.chapter-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--acid-green);
+  letter-spacing: 0.15em;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.chapter-location {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--warning-amber);
+  margin-bottom: 20px;
+  padding-left: 10px;
+  border-left: 2px solid var(--warning-amber);
+}
+
+.chapter-text {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-main);
+  margin-bottom: 25px;
+  text-align: justify;
+}
+
+.chapter-text p { margin-bottom: 12px; }
+
+.chapter-text .highlight {
+  color: var(--acid-green);
+  font-weight: 600;
+}
+
+.chapter-text .danger {
+  color: var(--blood-red);
+  font-weight: 600;
+}
+
+.chapter-text .warning {
+  color: var(--warning-amber);
+  font-weight: 600;
+}
+
+/* SYSTEM MESSAGES */
+.sys-msg {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  padding: 10px 15px;
+  margin: 15px 0;
+  border-left: 3px solid;
+  background: rgba(0,0,0,0.3);
+}
+
+.sys-msg.info { border-color: var(--cold-blue); color: var(--cold-blue); }
+.sys-msg.warn { border-color: var(--warning-amber); color: var(--warning-amber); }
+.sys-msg.danger { border-color: var(--blood-red); color: var(--blood-red); }
+.sys-msg.success { border-color: var(--acid-green); color: var(--acid-green); }
+
+/* CHOICES */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.choice-btn {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.choice-btn::before {
+  content: '▸';
+  color: var(--acid-dim);
+  margin-right: 10px;
+  transition: all 0.3s;
+}
+
+.choice-btn:hover {
+  border-color: var(--acid-green);
+  background: rgba(57,255,20,0.05);
+  transform: translateX(5px);
+}
+
+.choice-btn:hover::before {
+  color: var(--acid-green);
+}
+
+.choice-btn.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.choice-btn .choice-req {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--blood-red);
+  display: block;
+  margin-top: 4px;
+}
+
+/* COMBAT */
+.combat-zone {
+  background: var(--bg-card);
+  border: 1px solid var(--blood-red);
+  padding: 20px;
+  margin: 20px 0;
+  position: relative;
+}
+
+.combat-zone::before {
+  content: '⚠ ALERTE COMBAT';
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  color: var(--blood-red);
+  letter-spacing: 0.2em;
+  position: absolute;
+  top: -10px;
+  left: 15px;
+  background: var(--bg-dark);
+  padding: 0 10px;
+}
+
+.combat-enemy {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  color: var(--blood-red);
+  margin-bottom: 10px;
+}
+
+.combat-enemy-stats {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 15px;
+}
+
+.combat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.combat-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.75rem;
+  padding: 10px 18px;
+  background: transparent;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 0.05em;
+}
+
+.combat-btn.attack {
+  color: var(--blood-red);
+  border-color: var(--blood-red);
+}
+
+.combat-btn.attack:hover {
+  background: rgba(204,0,0,0.15);
+  box-shadow: var(--glow-red);
+}
+
+.combat-btn.defend {
+  color: var(--cold-blue);
+  border-color: var(--cold-blue);
+}
+
+.combat-btn.defend:hover {
+  background: rgba(0,136,204,0.15);
+}
+
+.combat-btn.flee {
+  color: var(--warning-amber);
+  border-color: var(--warning-amber);
+}
+
+.combat-btn.flee:hover {
+  background: rgba(255,102,0,0.15);
+}
+
+.combat-btn.special {
+  color: var(--xeno-purple);
+  border-color: var(--xeno-purple);
+}
+
+.combat-btn.special:hover {
+  background: rgba(102,0,170,0.15);
+}
+
+.combat-log {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 12px;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px;
+  background: rgba(0,0,0,0.3);
+}
+
+.combat-log div { padding: 2px 0; }
+.combat-log .hit { color: var(--blood-red); }
+.combat-log .miss { color: var(--text-dim); }
+.combat-log .crit { color: var(--acid-green); font-weight: 700; }
+.combat-log .enemy-hit { color: var(--warning-amber); }
+
+/* DICE ROLL ANIMATION */
+.dice-result {
+  font-family: 'Orbitron', monospace;
+  font-size: 2rem;
+  color: var(--acid-green);
+  text-align: center;
+  margin: 15px 0;
+  animation: diceReveal 0.5s ease-out;
+}
+
+@keyframes diceReveal {
+  0% { transform: scale(2) rotate(180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* ENDING SCREEN */
+.ending-screen {
+  text-align: center;
+  padding: 40px 20px;
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ending-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 20px;
+  letter-spacing: 0.2em;
+}
+
+.ending-title.victory { color: var(--acid-green); text-shadow: 0 0 30px rgba(57,255,20,0.5); }
+.ending-title.death { color: var(--blood-red); text-shadow: 0 0 30px rgba(204,0,0,0.5); }
+.ending-title.escape { color: var(--cold-blue); text-shadow: 0 0 30px rgba(0,136,204,0.5); }
+
+.ending-text {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-main);
+  max-width: 500px;
+  margin-bottom: 30px;
+}
+
+.ending-stats {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 30px;
+}
+
+/* MOTION DETECTOR MINI-GAME */
+.motion-detector {
+  background: #000;
+  border: 2px solid var(--acid-green);
+  padding: 15px;
+  margin: 15px 0;
+  text-align: center;
+  position: relative;
+}
+
+.motion-detector canvas {
+  width: 100%;
+  max-width: 300px;
+  height: 150px;
+}
+
+.motion-beep {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--acid-green);
+  margin-top: 8px;
+}
+
+/* FADE ANIMATION */
+.fade-in {
+  animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* STATIC NOISE */
+.static-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* RESPONSIVE */
+@media (max-width: 500px) {
+  .hud-bars { grid-template-columns: 1fr; }
+  .class-grid { grid-template-columns: 1fr; }
+  .combat-actions { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="static-overlay"></div>
+
+<!-- ============ TITLE SCREEN ============ -->
+<div id="titleScreen">
+  <div class="title-alien">ALIEN</div>
+  <div class="title-sub">DERNIER SIGNAL</div>
+  <div class="title-deco"></div>
+  <div class="title-tagline">// DANS L'ESPACE, PERSONNE NE VOUS ENTEND CRIER //</div>
+  <button class="start-btn" onclick="showClassScreen()">COMMENCER</button>
+  <div style="margin-top:40px; font-family:'Share Tech Mono'; font-size:0.7rem; color:var(--text-dim); max-width:400px; line-height:1.6;">
+    Un livre-jeu interactif dans l'univers d'Alien.<br>
+    Faites vos choix. Gérez votre stress. Survivez.
+  </div>
+</div>
+
+<!-- ============ CLASS SELECTION ============ -->
+<div id="classScreen">
+  <div class="screen-title">SÉLECTION D'AFFECTATION</div>
+  <div class="screen-subtitle">// USCSS NOSTROMO II — ÉQUIPAGE DE REMPLACEMENT //</div>
+
+  <div class="class-grid" id="classGrid"></div>
+
+  <div id="nameSection">
+    <div style="font-family:'Share Tech Mono'; font-size:0.75rem; color:var(--text-dim); margin-bottom:10px;">
+      ENTREZ VOTRE IDENTIFIANT :
+    </div>
+    <input type="text" id="nameInput" placeholder="NOM DE CODE" maxlength="20">
+    <br>
+    <button class="confirm-btn" onclick="startGame()">EMBARQUER</button>
+  </div>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="gameScreen">
+  <div class="hud" id="hud">
+    <div class="hud-top">
+      <div class="hud-name" id="hudName">---</div>
+      <div class="hud-chapter" id="hudChapter">CH.01</div>
+    </div>
+    <div class="hud-bars">
+      <div class="hud-bar">
+        <div class="hud-bar-label">SANTÉ</div>
+        <div class="hud-bar-track"><div class="hud-bar-fill health" id="barHealth" style="width:100%"></div></div>
+        <div class="hud-bar-value" id="valHealth">100</div>
+      </div>
+      <div class="hud-bar">
+        <div class="hud-bar-label">STRESS</div>
+        <div class="hud-bar-track"><div class="hud-bar-fill stress" id="barStress" style="width:0%"></div></div>
+        <div class="hud-bar-value" id="valStress">0</div>
+      </div>
+      <div class="hud-bar">
+        <div class="hud-bar-label">MUNITIONS</div>
+        <div class="hud-bar-track"><div class="hud-bar-fill ammo" id="barAmmo" style="width:100%"></div></div>
+        <div class="hud-bar-value" id="valAmmo">--</div>
+      </div>
+      <div class="hud-bar">
+        <div class="hud-bar-label">O₂</div>
+        <div class="hud-bar-track"><div class="hud-bar-fill oxygen" id="barOxygen" style="width:100%"></div></div>
+        <div class="hud-bar-value" id="valOxygen">100</div>
+      </div>
+    </div>
+    <button class="inv-toggle" onclick="toggleInventory()">◆ INVENTAIRE</button>
+    <div class="inventory-panel" id="invPanel"></div>
+  </div>
+
+  <div class="chapter-area" id="chapterArea"></div>
+</div>
+
+<script>
+// ========================================================
+//  GAME ENGINE — ALIEN: DERNIER SIGNAL
+// ========================================================
+
+// --- CLASSES ---
+const CLASSES = [
+  {
+    id: 'marine',
+    icon: '🎖️',
+    name: 'MARINE COLONIAL',
+    desc: 'Soldat aguerri du Corps des Marines Coloniaux. Expert en armes à feu et en survie en milieu hostile.',
+    stats: { health: 120, stress: 0, ammo: 80, oxygen: 100, combat: 3, tech: 0, science: 0, pilot: 1 },
+    gear: ['Fusil à Impulsion M41A', 'Armure de Combat M3', 'Grenades (x3)'],
+    tags: ['COMBAT +3', 'PILOTAGE +1', 'SANTÉ 120', 'MUNITIONS 80']
+  },
+  {
+    id: 'engineer',
+    icon: '🔧',
+    name: 'INGÉNIEUR EN CHEF',
+    desc: 'Responsable des systèmes critiques du vaisseau. Peut réparer, bidouiller et détourner la technologie embarquée.',
+    stats: { health: 90, stress: 0, ammo: 30, oxygen: 100, combat: 1, tech: 3, science: 1, pilot: 0 },
+    gear: ['Torche de Soudure', 'Kit de Réparation Avancé', 'Détecteur de mouvement M314'],
+    tags: ['TECH +3', 'SCIENCE +1', 'RÉPARATION', 'DÉTECTEUR']
+  },
+  {
+    id: 'scientist',
+    icon: '🧬',
+    name: 'OFFICIER SCIENTIFIQUE',
+    desc: 'Spécialiste en xénobiologie et analyse chimique. Comprend la créature mieux que quiconque... mais à quel prix ?',
+    stats: { health: 80, stress: 10, ammo: 15, oxygen: 100, combat: 0, tech: 1, science: 3, pilot: 0 },
+    gear: ['Analyseur Moléculaire', 'Sérum Anti-Acide', 'Terminal de Données'],
+    tags: ['SCIENCE +3', 'TECH +1', 'ANTI-ACIDE', 'ANALYSE XÉNO']
+  },
+  {
+    id: 'pilot',
+    icon: '🚀',
+    name: 'PILOTE DE NAVETTE',
+    desc: "As du pilotage et de la navigation. Votre meilleure chance d'évacuation... si vous atteignez le hangar.",
+    stats: { health: 90, stress: 0, ammo: 40, oxygen: 100, combat: 1, tech: 1, science: 0, pilot: 3 },
+    gear: ['Pistolet VP-70', 'Clés de la Navette', 'Combinaison Pressurisée'],
+    tags: ['PILOTAGE +3', 'COMBAT +1', 'TECH +1', 'NAVETTE']
+  }
+];
+
+// --- GAME STATE ---
+let GS = {
+  playerName: '',
+  classId: '',
+  classData: null,
+  health: 100,
+  maxHealth: 100,
+  stress: 0,
+  ammo: 50,
+  maxAmmo: 100,
+  oxygen: 100,
+  combat: 0,
+  tech: 0,
+  science: 0,
+  pilot: 0,
+  chapter: '',
+  inventory: [],
+  flags: {},
+  kills: 0,
+  chaptersVisited: 0
+};
+
+// --- AUDIO ---
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+}
+
+function playBeep(freq = 800, dur = 0.1, vol = 0.15) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.frequency.value = freq;
+  o.type = 'square';
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+
+function playAlarm() {
+  if (!audioCtx) return;
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => playBeep(440, 0.15, 0.12), i * 200);
+    setTimeout(() => playBeep(880, 0.15, 0.12), i * 200 + 100);
+  }
+}
+
+function playHit() { playBeep(200, 0.2, 0.2); }
+function playDeath() {
+  playBeep(300, 0.3, 0.2);
+  setTimeout(() => playBeep(200, 0.3, 0.2), 300);
+  setTimeout(() => playBeep(100, 0.5, 0.2), 600);
+}
+
+// --- UI HELPERS ---
+function $(id) { return document.getElementById(id); }
+
+function showClassScreen() {
+  initAudio();
+  playBeep(600, 0.1);
+  $('titleScreen').style.display = 'none';
+  $('classScreen').style.display = 'block';
+  renderClasses();
+}
+
+function renderClasses() {
+  const grid = $('classGrid');
+  grid.innerHTML = CLASSES.map(c => `
+    <div class="class-card" onclick="selectClass('${c.id}')" id="card-${c.id}">
+      <div class="class-icon">${c.icon}</div>
+      <div class="class-name">${c.name}</div>
+      <div class="class-desc">${c.desc}</div>
+      <div class="class-stats">${c.tags.map(t => `<span class="class-stat">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+let selectedClass = null;
+
+function selectClass(id) {
+  playBeep(800, 0.08);
+  selectedClass = id;
+  document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('card-' + id).classList.add('selected');
+  $('nameSection').style.display = 'block';
+  $('nameInput').focus();
+}
+
+function startGame() {
+  const name = $('nameInput').value.trim();
+  if (!name || !selectedClass) return;
+
+  playBeep(1000, 0.15);
+
+  const cls = CLASSES.find(c => c.id === selectedClass);
+  GS.playerName = name.toUpperCase();
+  GS.classId = cls.id;
+  GS.classData = cls;
+  GS.health = cls.stats.health;
+  GS.maxHealth = cls.stats.health;
+  GS.stress = cls.stats.stress;
+  GS.ammo = cls.stats.ammo;
+  GS.maxAmmo = cls.stats.ammo;
+  GS.oxygen = cls.stats.oxygen;
+  GS.combat = cls.stats.combat;
+  GS.tech = cls.stats.tech;
+  GS.science = cls.stats.science;
+  GS.pilot = cls.stats.pilot;
+  GS.inventory = [...cls.gear];
+  GS.flags = {};
+  GS.kills = 0;
+  GS.chaptersVisited = 0;
+
+  $('classScreen').style.display = 'none';
+  $('gameScreen').style.display = 'block';
+  updateHUD();
+  goChapter('ch1');
+}
+
+function updateHUD() {
+  $('hudName').textContent = `${GS.playerName} — ${GS.classData.name}`;
+  $('hudChapter').textContent = GS.chapter.toUpperCase();
+
+  const hp = Math.max(0, Math.min(100, (GS.health / GS.maxHealth) * 100));
+  $('barHealth').style.width = hp + '%';
+  $('valHealth').textContent = GS.health;
+
+  const sp = Math.min(100, GS.stress);
+  $('barStress').style.width = sp + '%';
+  $('valStress').textContent = GS.stress;
+
+  const ap = GS.maxAmmo > 0 ? Math.max(0, (GS.ammo / GS.maxAmmo) * 100) : 0;
+  $('barAmmo').style.width = ap + '%';
+  $('valAmmo').textContent = GS.ammo;
+
+  const op = Math.max(0, GS.oxygen);
+  $('barOxygen').style.width = op + '%';
+  $('valOxygen').textContent = GS.oxygen;
+
+  if (GS.stress >= 80) {
+    $('barStress').parentElement.style.borderColor = 'var(--blood-red)';
+  } else {
+    $('barStress').parentElement.style.borderColor = 'var(--border)';
+  }
+}
+
+function toggleInventory() {
+  const panel = $('invPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    panel.innerHTML = GS.inventory.length > 0
+      ? GS.inventory.map(i => `<div class="inv-item"><span class="inv-item-name">▸ ${i}</span></div>`).join('')
+      : '<div class="inv-item" style="color:var(--text-dim)">Inventaire vide</div>';
+  }
+}
+
+// --- DICE ---
+function rollD10() { return Math.floor(Math.random() * 10) + 1; }
+function rollD6() { return Math.floor(Math.random() * 6) + 1; }
+
+// --- STRESS CHECK ---
+function stressCheck() {
+  if (GS.stress >= 90) {
+    const roll = rollD10();
+    if (roll <= 3) return 'panic';
+    if (roll <= 6) return 'freeze';
+    return 'ok';
+  }
+  if (GS.stress >= 60) {
+    const roll = rollD10();
+    if (roll <= 2) return 'freeze';
+    return 'ok';
+  }
+  return 'ok';
+}
+
+// --- CHAPTER ENGINE ---
+function goChapter(id) {
+  GS.chapter = id;
+  GS.chaptersVisited++;
+  updateHUD();
+
+  const ch = CHAPTERS[id];
+  if (!ch) {
+    $('chapterArea').innerHTML = '<div class="sys-msg danger">ERREUR SYSTÈME — CHAPITRE NON TROUVÉ</div>';
+    return;
+  }
+
+  // Execute onEnter
+  if (ch.onEnter) ch.onEnter();
+  updateHUD();
+
+  // Check death
+  if (GS.health <= 0) { showDeath(ch.deathText || 'Vos signes vitaux tombent à zéro. Le néant vous engloutit.'); return; }
+  if (GS.stress >= 100) { showPanic(); return; }
+
+  let html = '<div class="fade-in">';
+  html += `<div class="chapter-title">${ch.title || id}</div>`;
+  if (ch.location) html += `<div class="chapter-location">📍 ${ch.location}</div>`;
+  html += `<div class="chapter-text">${ch.text}</div>`;
+
+  // System messages
+  if (ch.sysMsg) {
+    ch.sysMsg.forEach(m => {
+      html += `<div class="sys-msg ${m.type}">${m.text}</div>`;
+    });
+  }
+
+  // Combat?
+  if (ch.combat) {
+    html += renderCombat(ch.combat, ch.combatWin, ch.combatFlee);
+  } else {
+    // Choices
+    if (ch.choices) {
+      html += '<div class="choices">';
+      ch.choices.forEach((c, i) => {
+        let locked = false;
+        let lockReason = '';
+        if (c.require) {
+          if (c.require.item && !GS.inventory.includes(c.require.item)) { locked = true; lockReason = `Nécessite : ${c.require.item}`; }
+          if (c.require.stat) {
+            for (const [k, v] of Object.entries(c.require.stat)) {
+              if (GS[k] < v) { locked = true; lockReason = `${k.toUpperCase()} insuffisant (${v} requis)`; }
+            }
+          }
+          if (c.require.flag && !GS.flags[c.require.flag]) { locked = true; lockReason = 'Condition non remplie'; }
+          if (c.require.class && c.require.class !== GS.classId) { locked = true; lockReason = `Réservé : ${CLASSES.find(cl=>cl.id===c.require.class)?.name||'?'}`; }
+        }
+        if (locked) {
+          html += `<div class="choice-btn locked">${c.text}<span class="choice-req">🔒 ${lockReason}</span></div>`;
+        } else {
+          html += `<div class="choice-btn" onclick="handleChoice('${id}', ${i})">${c.text}</div>`;
+        }
+      });
+      html += '</div>';
+    }
+  }
+
+  html += '</div>';
+  $('chapterArea').innerHTML = html;
+  $('chapterArea').scrollTop = 0;
+  window.scrollTo({ top: $('hud').offsetHeight, behavior: 'smooth' });
+}
+
+function handleChoice(chapterId, index) {
+  playBeep(700, 0.08);
+  const ch = CHAPTERS[chapterId];
+  const choice = ch.choices[index];
+
+  // Stat changes
+  if (choice.effect) {
+    for (const [k, v] of Object.entries(choice.effect)) {
+      if (k === 'addItem') { if (!GS.inventory.includes(v)) GS.inventory.push(v); }
+      else if (k === 'removeItem') { GS.inventory = GS.inventory.filter(i => i !== v); }
+      else if (k === 'flag') { GS.flags[v] = true; }
+      else { GS[k] = (GS[k] || 0) + v; }
+    }
+    GS.health = Math.min(GS.maxHealth, Math.max(0, GS.health));
+    GS.stress = Math.max(0, GS.stress);
+    GS.ammo = Math.max(0, GS.ammo);
+    GS.oxygen = Math.max(0, GS.oxygen);
+  }
+
+  // Dice check?
+  if (choice.diceCheck) {
+    const roll = rollD10();
+    const bonus = GS[choice.diceCheck.stat] || 0;
+    const total = roll + bonus;
+    if (total >= choice.diceCheck.difficulty) {
+      goChapter(choice.diceCheck.success);
+    } else {
+      goChapter(choice.diceCheck.failure);
+    }
+    return;
+  }
+
+  goChapter(choice.goto);
+}
+
+// --- COMBAT ENGINE ---
+let currentCombat = null;
+
+function renderCombat(enemy, winChapter, fleeChapter) {
+  currentCombat = {
+    name: enemy.name,
+    hp: enemy.hp,
+    maxHp: enemy.hp,
+    attack: enemy.attack,
+    defense: enemy.defense || 0,
+    acidBlood: enemy.acidBlood || false,
+    winGoto: winChapter,
+    fleeGoto: fleeChapter,
+    log: []
+  };
+
+  let html = `
+    <div class="combat-zone" id="combatZone">
+      <div class="combat-enemy" id="combatName">${enemy.name}</div>
+      <div class="combat-enemy-stats" id="combatHP">PV: ${enemy.hp}/${enemy.hp} | ATK: ${enemy.attack}</div>
+      <div class="combat-actions">
+        <button class="combat-btn attack" onclick="combatAction('attack')">⚔ ATTAQUER</button>
+        <button class="combat-btn defend" onclick="combatAction('defend')">🛡 DÉFENDRE</button>
+        ${fleeChapter ? '<button class="combat-btn flee" onclick="combatAction(\'flee\')">🏃 FUIR</button>' : ''}
+        ${GS.inventory.includes('Grenades (x3)') ? '<button class="combat-btn special" onclick="combatAction(\'grenade\')">💥 GRENADE</button>' : ''}
+        ${GS.inventory.includes('Lance-flammes') ? '<button class="combat-btn special" onclick="combatAction(\'flame\')">🔥 FLAMMES</button>' : ''}
+      </div>
+      <div class="combat-log" id="combatLog"></div>
+    </div>
+  `;
+  return html;
+}
+
+function combatAction(action) {
+  if (!currentCombat) return;
+  const c = currentCombat;
+
+  if (action === 'attack') {
+    const roll = rollD10();
+    const bonus = GS.combat;
+    const total = roll + bonus;
+    playBeep(300, 0.1);
+
+    if (total >= 5) {
+      const dmg = rollD6() + GS.combat + 2;
+      c.hp -= dmg;
+      c.log.push(`<div class="hit">▸ Vous infligez ${dmg} dégâts ! [D10: ${roll}+${bonus}=${total}]</div>`);
+      if (GS.ammo > 0) { GS.ammo -= 5; GS.ammo = Math.max(0, GS.ammo); }
+      // Acid blood
+      if (c.acidBlood && rollD6() <= 2) {
+        const acidDmg = rollD6();
+        GS.health -= acidDmg;
+        c.log.push(`<div class="enemy-hit">⚠ SANG ACIDE ! -${acidDmg} PV</div>`);
+      }
+    } else {
+      c.log.push(`<div class="miss">▸ Tir manqué. [D10: ${roll}+${bonus}=${total}]</div>`);
+      if (GS.ammo > 0) { GS.ammo -= 3; GS.ammo = Math.max(0, GS.ammo); }
+    }
+  }
+
+  if (action === 'defend') {
+    GS.stress -= 5;
+    GS.stress = Math.max(0, GS.stress);
+    c.log.push(`<div class="miss">▸ Position défensive. Stress -5.</div>`);
+    // Enemy attacks with reduced damage
+    const eDmg = Math.max(1, rollD6() + c.attack - 3);
+    GS.health -= eDmg;
+    c.log.push(`<div class="enemy-hit">◂ ${c.name} attaque ! -${eDmg} PV (réduit)</div>`);
+    GS.stress += 3;
+    updateHUD();
+    updateCombatUI();
+    checkCombatEnd();
+    return;
+  }
+
+  if (action === 'flee') {
+    const roll = rollD10();
+    const bonus = GS.pilot;
+    if (roll + bonus >= 6) {
+      c.log.push(`<div class="miss">▸ Fuite réussie ! [D10: ${roll}+${bonus}]</div>`);
+      GS.stress += 10;
+      updateHUD();
+      setTimeout(() => goChapter(c.fleeGoto), 800);
+      return;
+    } else {
+      c.log.push(`<div class="hit">▸ Fuite échouée ! [D10: ${roll}+${bonus}]</div>`);
+      // Enemy free attack
+      const eDmg = rollD6() + c.attack;
+      GS.health -= eDmg;
+      c.log.push(`<div class="enemy-hit">◂ ${c.name} vous frappe pendant la fuite ! -${eDmg} PV</div>`);
+      GS.stress += 8;
+    }
+  }
+
+  if (action === 'grenade') {
+    playAlarm();
+    const dmg = rollD6() + rollD6() + rollD6() + 5;
+    c.hp -= dmg;
+    c.log.push(`<div class="crit">💥 GRENADE ! ${dmg} dégâts massifs !</div>`);
+    GS.inventory = GS.inventory.filter(i => i !== 'Grenades (x3)');
+    GS.inventory.push('Grenades (x2)');
+    if (GS.inventory.includes('Grenades (x2)') && action === 'grenade') {
+      // Track grenade count
+    }
+  }
+
+  if (action === 'flame') {
+    const dmg = rollD6() + rollD6() + 4;
+    c.hp -= dmg;
+    c.log.push(`<div class="crit">🔥 LANCE-FLAMMES ! ${dmg} dégâts de feu !</div>`);
+    GS.ammo -= 10;
+    GS.ammo = Math.max(0, GS.ammo);
+  }
+
+  // Enemy counter-attack (if not defending and not fleeing successfully)
+  if (action === 'attack' || action === 'grenade' || action === 'flame') {
+    if (c.hp > 0) {
+      const eDmg = rollD6() + c.attack;
+      GS.health -= eDmg;
+      c.log.push(`<div class="enemy-hit">◂ ${c.name} contre-attaque ! -${eDmg} PV</div>`);
+      GS.stress += 5;
+    }
+  }
+
+  updateHUD();
+  updateCombatUI();
+  checkCombatEnd();
+}
+
+function updateCombatUI() {
+  const c = currentCombat;
+  if (!c) return;
+  const hpEl = document.getElementById('combatHP');
+  if (hpEl) hpEl.textContent = `PV: ${Math.max(0, c.hp)}/${c.maxHp} | ATK: ${c.attack}`;
+  const logEl = document.getElementById('combatLog');
+  if (logEl) {
+    logEl.innerHTML = c.log.join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+}
+
+function checkCombatEnd() {
+  const c = currentCombat;
+  if (!c) return;
+
+  if (GS.health <= 0) {
+    playDeath();
+    setTimeout(() => showDeath(`${c.name} vous a tué. Vos restes flottent dans les ténèbres du vaisseau.`), 1000);
+    return;
+  }
+
+  if (c.hp <= 0) {
+    GS.kills++;
+    c.log.push(`<div class="crit">✦ ${c.name} ÉLIMINÉ !</div>`);
+    updateCombatUI();
+    playBeep(1200, 0.2, 0.15);
+    setTimeout(() => goChapter(c.winGoto), 1200);
+  }
+}
+
+// --- DEATH / PANIC / ENDINGS ---
+function showDeath(text) {
+  $('chapterArea').innerHTML = `
+    <div class="ending-screen fade-in">
+      <div class="ending-title death">GAME OVER</div>
+      <div class="ending-text">${text}</div>
+      <div class="ending-stats">
+        Chapitres explorés : ${GS.chaptersVisited}<br>
+        Créatures éliminées : ${GS.kills}<br>
+        Stress final : ${GS.stress}
+      </div>
+      <button class="start-btn" onclick="location.reload()">RECOMMENCER</button>
+    </div>
+  `;
+}
+
+function showPanic() {
+  playAlarm();
+  const outcomes = [
+    "La terreur vous submerge totalement. Vous courez aveuglément dans les couloirs sombres et tombez dans un puits de maintenance. La chute est fatale.",
+    "Votre cœur lâche sous la pression du stress. Arrêt cardiaque foudroyant dans les ténèbres du vaisseau.",
+    "Pris de panique, vous tirez dans tous les sens. Une balle touche un conduit de refroidissement. L'explosion vous emporte."
+  ];
+  showDeath(outcomes[Math.floor(Math.random() * outcomes.length)]);
+}
+
+function showEnding(type, title, text) {
+  $('chapterArea').innerHTML = `
+    <div class="ending-screen fade-in">
+      <div class="ending-title ${type}">${title}</div>
+      <div class="ending-text">${text}</div>
+      <div class="ending-stats">
+        Chapitres explorés : ${GS.chaptersVisited}<br>
+        Créatures éliminées : ${GS.kills}<br>
+        Stress final : ${GS.stress}<br>
+        Santé restante : ${GS.health}
+      </div>
+      <button class="start-btn" onclick="location.reload()">REJOUER</button>
+    </div>
+  `;
+}
+
+
+// ========================================================
+//  CHAPTERS — LE RÉCIT
+// ========================================================
+
+const CHAPTERS = {
+
+// ---- ACTE I : LE RÉVEIL ----
+
+ch1: {
+  title: 'CHAPITRE 1 — RÉVEIL CRYOGÉNIQUE',
+  location: 'USCSS Covenant II — Baie de Cryogénie',
+  text: `
+    <p>Les lumières fluorescentes clignotent au-dessus de vous, baignant la baie de cryogénie d'une lueur blafarde et intermittente. Votre caisson s'ouvre dans un sifflement de vapeur. L'air est <span class="warning">glacial</span> et sent le métal et l'antiseptique.</p>
+    <p>Vous êtes le dernier à vous réveiller. Les autres caissons sont ouverts — certains vides, d'autres... <span class="danger">éclaboussés de sang séché</span>.</p>
+    <p>L'ordinateur de bord, <span class="highlight">MU/TH/UR 7000</span>, émet un message en boucle sur les haut-parleurs grésillants :</p>
+    <p><em>"Alerte de classe Sigma. Brèche de confinement détectée au niveau 3. Tout le personnel doit rejoindre le poste de commandement. Répétition : alerte de classe Sigma..."</em></p>
+    <p>Votre tête pulse. Les souvenirs reviennent par fragments : mission de colonisation, 18 mois de trajet, destination LV-426-B. Mais quelque chose a mal tourné.</p>
+    <p>Un <span class="danger">bruit métallique</span> résonne dans le conduit d'aération au-dessus de vous. Quelque chose bouge.</p>
+  `,
+  sysMsg: [
+    { type: 'warn', text: '⚠ BRÈCHE DE CONFINEMENT — NIVEAU 3' },
+    { type: 'info', text: 'MU/TH/UR 7000 : "Protocole Sigma actif. Autodestruction disponible depuis le terminal principal."' }
+  ],
+  choices: [
+    { text: 'Se diriger vers le Poste de Commandement comme demandé', goto: 'ch2_bridge' },
+    { text: 'Fouiller la baie de cryogénie pour trouver des indices', goto: 'ch2_search', effect: { stress: 5 } },
+    { text: 'Suivre le bruit dans le conduit d\'aération', goto: 'ch2_vent', effect: { stress: 15 } },
+    { text: 'Se rendre à l\'armurerie au niveau 2', goto: 'ch2_armory', require: { class: 'marine' } }
+  ]
+},
+
+ch2_bridge: {
+  title: 'CHAPITRE 2 — LE POSTE DE COMMANDEMENT',
+  location: 'USCSS Covenant II — Pont Principal',
+  text: `
+    <p>Les couloirs sont plongés dans une semi-obscurité. Les lumières de secours peignent les murs de <span class="danger">rouge sang</span>. Vos bottes résonnent sur le sol métallique grillé.</p>
+    <p>Vous atteignez le pont. Les écrans tactiques affichent des données chaotiques. Le vaisseau est en orbite autour d'une planète inconnue — <span class="highlight">pas LV-426-B</span>. MU/TH/UR a dévié la trajectoire.</p>
+    <p>Sur la console principale, un journal de bord est ouvert :</p>
+    <p><em>"Jour 847 — Signal radio reçu d'origine inconnue. Priorité Weyland-Yutani : investigation obligatoire. Équipage réveillé partiellement. L'échantillon ramené du sol est... vivant. Nous avons fait une erreur terrible."</em></p>
+    <p>Un corps est affalé sur le fauteuil du capitaine. Le <span class="danger">thorax est ouvert de l'intérieur</span>. Quelque chose en est sorti.</p>
+    <p>Le terminal MU/TH/UR clignote, attendant une commande.</p>
+  `,
+  onEnter: () => { GS.flags.visited_bridge = true; GS.stress += 10; },
+  sysMsg: [
+    { type: 'danger', text: '⚠ CORPS DU CAPITAINE MORRISON — CAUSE DU DÉCÈS : TRAUMA THORACIQUE INTERNE' }
+  ],
+  choices: [
+    { text: 'Interroger MU/TH/UR sur la situation du vaisseau', goto: 'ch3_muthur' },
+    { text: 'Examiner le corps du capitaine', goto: 'ch3_captain', effect: { stress: 10 } },
+    { text: 'Consulter les caméras de sécurité', goto: 'ch3_cameras', require: { stat: { tech: 1 } } },
+    { text: 'Quitter le pont — direction le niveau médical', goto: 'ch3_medbay' }
+  ]
+},
+
+ch2_search: {
+  title: 'CHAPITRE 2 — FOUILLE DE LA CRYOGÉNIE',
+  location: 'USCSS Covenant II — Baie de Cryogénie',
+  text: `
+    <p>Vous examinez méthodiquement les caissons. Sur douze, sept montrent des signes d'ouverture normale. Trois sont <span class="danger">brisés de l'intérieur</span>, le verre craquelé en étoile.</p>
+    <p>Dans un coin, vous trouvez le <span class="highlight">journal personnel</span> du Dr. Chen, la xénobiologiste de bord : <em>"Jour 849 — L'organisme se développe à une vitesse terrifiante. Il mue toutes les 6 heures. La Compagnie veut le récupérer vivant. Ordre Spécial 937-B. Ils nous sacrifient."</em></p>
+    <p>Sous un caisson, vous découvrez un <span class="highlight">kit médical d'urgence</span> à moitié utilisé et un badge d'accès niveau 4.</p>
+    <p>Un bruit de <span class="danger">griffes sur le métal</span> vient du couloir Est.</p>
+  `,
+  onEnter: () => {
+    if (!GS.inventory.includes('Kit Médical')) GS.inventory.push('Kit Médical');
+    if (!GS.inventory.includes('Badge Accès Niveau 4')) GS.inventory.push('Badge Accès Niveau 4');
+    GS.flags.found_chen_journal = true;
+  },
+  sysMsg: [
+    { type: 'success', text: '+ Kit Médical acquis' },
+    { type: 'success', text: '+ Badge Accès Niveau 4 acquis' },
+    { type: 'info', text: 'JOURNAL DR. CHEN : Ordre Spécial 937-B — Spécimen prioritaire, équipage consommable.' }
+  ],
+  choices: [
+    { text: 'Se diriger vers le poste de commandement', goto: 'ch2_bridge' },
+    { text: 'Investiguer le couloir Est (source du bruit)', goto: 'ch3_corridor', effect: { stress: 10 } },
+    { text: 'Se barricader dans la cryogénie et attendre', goto: 'ch3_barricade' }
+  ]
+},
+
+ch2_vent: {
+  title: 'CHAPITRE 2 — LE CONDUIT',
+  location: 'USCSS Covenant II — Conduits de Ventilation',
+  text: `
+    <p>Contre toute logique de survie, vous ouvrez la grille du conduit et vous hissez à l'intérieur. L'espace est exigu — à peine assez pour ramper. L'air est <span class="warning">chaud et humide</span>, chargé d'une odeur organique âcre.</p>
+    <p>Vous rampez dans l'obscurité, guidé par les sons. Des cliquetis. Un sifflement bas. Quelque chose de <span class="danger">gluant</span> sous vos mains.</p>
+    <p>Votre lampe torche éclaire les parois : elles sont recouvertes d'une <span class="danger">résine noire et luisante</span>, comme une structure organique qui aurait poussé sur le métal du vaisseau. Des cocons translucides pendent du plafond.</p>
+    <p>Devant vous, à trois mètres, deux <span class="danger">crânes allongés et noirs</span> se tournent dans votre direction. Des Facehuggers. Leur queue fouette l'air.</p>
+  `,
+  onEnter: () => { GS.stress += 15; },
+  combat: { name: 'FACEHUGGER (x2)', hp: 18, attack: 3, defense: 1, acidBlood: true },
+  combatWin: 'ch3_vent_win',
+  combatFlee: 'ch3_vent_flee'
+},
+
+ch2_armory: {
+  title: 'CHAPITRE 2 — L\'ARMURERIE',
+  location: 'USCSS Covenant II — Armurerie Niveau 2',
+  text: `
+    <p>Votre instinct de Marine vous guide. L'armurerie du niveau 2 est verrouillée par un code — mais votre empreinte militaire fonctionne encore.</p>
+    <p>L'intérieur est en désordre. Quelqu'un est passé avant vous. Mais il reste du matériel :</p>
+    <p>Un <span class="highlight">lance-flammes M240</span> est accroché au mur, son réservoir encore plein. À côté, des <span class="highlight">munitions de rechange</span> pour votre fusil à impulsion et un <span class="highlight">détecteur de mouvement</span> portable.</p>
+    <p>Sur le sol, des traces de <span class="danger">sang mêlé à un liquide jaunâtre corrosif</span>. Quelqu'un s'est battu ici. Et a perdu.</p>
+  `,
+  onEnter: () => {
+    if (!GS.inventory.includes('Lance-flammes')) GS.inventory.push('Lance-flammes');
+    if (!GS.inventory.includes('Détecteur de mouvement M314')) GS.inventory.push('Détecteur de mouvement M314');
+    GS.ammo = Math.min(GS.maxAmmo, GS.ammo + 30);
+    GS.flags.visited_armory = true;
+  },
+  sysMsg: [
+    { type: 'success', text: '+ Lance-flammes M240 acquis' },
+    { type: 'success', text: '+ Détecteur de mouvement acquis' },
+    { type: 'success', text: '+ Munitions rechargées (+30)' }
+  ],
+  choices: [
+    { text: 'Se diriger vers le Poste de Commandement', goto: 'ch2_bridge' },
+    { text: 'Descendre au niveau 3 — zone de la brèche', goto: 'ch4_level3', effect: { stress: 10 } },
+    { text: 'Explorer le niveau médical', goto: 'ch3_medbay' }
+  ]
+},
+
+// ---- ACTE I SUITE ----
+
+ch3_muthur: {
+  title: 'CHAPITRE 3 — DIALOGUE AVEC MU/TH/UR',
+  location: 'USCSS Covenant II — Interface MU/TH/UR 7000',
+  text: `
+    <p>Vous vous installez devant le terminal principal. L'écran vert affiche le prompt clignotant de MU/TH/UR :</p>
+    <p><em>> INTERFACE MU/TH/UR 7000 — ACCÈS ÉQUIPAGE<br>
+    > STATUT VAISSEAU : CRITIQUE<br>
+    > INTÉGRITÉ COQUE : 78%<br>
+    > RÉSERVES O₂ : 14 HEURES<br>
+    > CRÉATURES HOSTILES DÉTECTÉES : 3+<br>
+    > NAVETTE DE SECOURS : OPÉRATIONNELLE (Hangar B, Niveau 1)</em></p>
+    <p>Vous tapez : <span class="highlight">"QUEL EST L'ORDRE SPÉCIAL 937-B ?"</span></p>
+    <p>Silence. Puis :</p>
+    <p><em>> ACCÈS REFUSÉ — CLASSIFICATION WEYLAND-YUTANI OMEGA<br>
+    > PRIORITÉ : PRÉSERVATION DE L'ESPÈCE XENOMORPH XX121<br>
+    > ÉQUIPAGE CONSIDÉRÉ COMME... CONSOMMABLE<br>
+    > AUTODESTRUCTION DISPONIBLE : CODE REQUIS</em></p>
+    <p>La Compagnie vous a trahis. Vous n'étiez que du bétail pour transporter leur arme biologique.</p>
+  `,
+  onEnter: () => { GS.flags.knows_order_937 = true; GS.stress += 8; },
+  sysMsg: [
+    { type: 'danger', text: 'ORDRE SPÉCIAL 937-B : L\'équipage est sacrifiable. Le Xénomorphe doit être ramené vivant.' },
+    { type: 'warn', text: 'RÉSERVES O₂ : 14 HEURES. Le temps presse.' }
+  ],
+  choices: [
+    { text: 'Activer le protocole d\'autodestruction', goto: 'ch5_selfdestruct', effect: { stress: 15 } },
+    { text: 'Localiser la navette de secours au Hangar B', goto: 'ch4_hangar_path' },
+    { text: 'Tenter de pirater MU/TH/UR pour plus d\'informations', goto: 'ch3_hack', require: { stat: { tech: 2 } } },
+    { text: 'Se rendre au niveau médical pour trouver des survivants', goto: 'ch3_medbay' }
+  ]
+},
+
+ch3_captain: {
+  title: 'CHAPITRE 3 — LE CAPITAINE MORRISON',
+  location: 'USCSS Covenant II — Pont Principal',
+  text: `
+    <p>Vous vous approchez du corps. Le capitaine Morrison est mort depuis des heures, peut-être des jours. Son <span class="danger">thorax est fracturé de l'intérieur</span> — les côtes pointent vers l'extérieur comme les pétales d'une fleur macabre.</p>
+    <p>Dans sa main crispée, un <span class="highlight">enregistreur vocal</span>. Vous appuyez sur play :</p>
+    <p><em>"À quiconque trouve ceci... ne faites pas confiance à ARES. Le synthétique... il travaille pour la Compagnie. Il a délibérément... exposé l'équipage au parasite. La navette... Hangar B... c'est votre seule... chance..."</em></p>
+    <p>La voix s'éteint dans un gargouillis.</p>
+    <p>ARES. Le synthétique de bord. Il est quelque part sur le vaisseau. Et il veut que le Xénomorphe survive — pas vous.</p>
+  `,
+  onEnter: () => {
+    GS.flags.knows_about_ares = true;
+    if (!GS.inventory.includes('Enregistreur du Capitaine')) GS.inventory.push('Enregistreur du Capitaine');
+  },
+  sysMsg: [
+    { type: 'success', text: '+ Enregistreur du Capitaine acquis' },
+    { type: 'danger', text: 'ALERTE : Le synthétique ARES est hostile. Il protège le Xénomorphe.' }
+  ],
+  choices: [
+    { text: 'Interroger MU/TH/UR', goto: 'ch3_muthur' },
+    { text: 'Traquer ARES dans le vaisseau', goto: 'ch4_ares', effect: { stress: 10 } },
+    { text: 'Se diriger directement vers le Hangar B', goto: 'ch4_hangar_path' }
+  ]
+},
+
+ch3_cameras: {
+  title: 'CHAPITRE 3 — CAMÉRAS DE SÉCURITÉ',
+  location: 'USCSS Covenant II — Salle de Surveillance',
+  text: `
+    <p>Vos compétences techniques vous permettent de réactiver le réseau de caméras. Les écrans s'allument un par un, révélant l'horreur :</p>
+    <p><span class="highlight">Niveau 1 — Hangar B</span> : La navette est intacte. Mais <span class="danger">une créature de 3 mètres</span> patrouille autour. Noire, luisante, une queue en lame de rasoir.</p>
+    <p><span class="highlight">Niveau 2 — Couloir Médical</span> : Deux survivants sont barricadés dans l'infirmerie. Blessés mais vivants.</p>
+    <p><span class="highlight">Niveau 3 — Laboratoire</span> : Le synthétique <span class="danger">ARES</span> est visible, debout devant une rangée d'œufs xénomorphes. Il les protège.</p>
+    <p><span class="highlight">Niveau 4 — Ingénierie</span> : Accès au réacteur et au système d'autodestruction. Le couloir est infesté de <span class="danger">résine noire</span>.</p>
+  `,
+  onEnter: () => {
+    GS.flags.saw_cameras = true;
+    GS.flags.knows_about_ares = true;
+    GS.flags.knows_survivors = true;
+  },
+  sysMsg: [
+    { type: 'info', text: 'SCAN : 1 Xénomorphe adulte (Drone) + 1 synthétique hostile + 2 survivants localisés' }
+  ],
+  choices: [
+    { text: 'Aller sauver les survivants au niveau médical', goto: 'ch3_medbay' },
+    { text: 'Se diriger vers le Hangar B pour préparer la navette', goto: 'ch4_hangar_path' },
+    { text: 'Descendre confronter ARES au laboratoire', goto: 'ch4_ares', effect: { stress: 10 } },
+    { text: 'Aller au niveau 4 pour l\'autodestruction', goto: 'ch5_selfdestruct', effect: { stress: 15 } }
+  ]
+},
+
+ch3_corridor: {
+  title: 'CHAPITRE 3 — LE COULOIR EST',
+  location: 'USCSS Covenant II — Couloir Est, Niveau 2',
+  text: `
+    <p>Le couloir Est est plongé dans les ténèbres. Les lumières de secours ont été <span class="danger">arrachées</span>. Des câbles pendent du plafond comme des entrailles mécaniques.</p>
+    <p>Le détecteur de mouvement — si vous en avez un — montrerait un signal à <span class="danger">15 mètres et approchant</span>.</p>
+    <p>Un sifflement bas emplit le couloir. L'air est chaud et chargé d'une odeur ammoniaquée. La résine noire couvre les murs par endroits.</p>
+    <p>Soudain, un <span class="danger">Xénomorphe Drone</span> émerge du plafond. Deux mètres cinquante de chitin noir, une mâchoire intérieure qui claque, des griffes qui raclent le métal. Il vous a repéré.</p>
+  `,
+  onEnter: () => { GS.stress += 12; playAlarm(); },
+  combat: { name: 'XÉNOMORPHE DRONE', hp: 35, attack: 5, defense: 2, acidBlood: true },
+  combatWin: 'ch4_after_drone',
+  combatFlee: 'ch3_medbay'
+},
+
+ch3_barricade: {
+  title: 'CHAPITRE 3 — BARRICADE',
+  location: 'USCSS Covenant II — Baie de Cryogénie (Barricadée)',
+  text: `
+    <p>Vous empilez tout ce que vous trouvez devant la porte : caissons de cryogénie, chariots médicaux, plaques de métal. Le silence est oppressant.</p>
+    <p>Pendant une heure, rien ne se passe. Votre stress diminue légèrement. Vous trouvez un <span class="highlight">terminal portable</span> sous un caisson et accédez au plan du vaisseau.</p>
+    <p>Puis les griffes commencent à racler la porte. Lentement. Méthodiquement. La créature sait que vous êtes là. Et elle a tout le temps du monde.</p>
+    <p>La barricade ne tiendra pas éternellement. Il faut agir.</p>
+  `,
+  onEnter: () => { GS.stress = Math.max(0, GS.stress - 10); GS.flags.saw_map = true; },
+  sysMsg: [
+    { type: 'info', text: 'Plan du vaisseau consulté : Hangar B (Niv.1), Medbay (Niv.2), Labo (Niv.3), Réacteur (Niv.4)' }
+  ],
+  choices: [
+    { text: 'Sortir et foncer vers le Poste de Commandement', goto: 'ch2_bridge' },
+    { text: 'Passer par les conduits de ventilation (risqué)', goto: 'ch2_vent', effect: { stress: 10 } },
+    { text: 'Attendre que la créature parte (test de chance)', goto: 'ch3_barricade',
+      diceCheck: { stat: 'pilot', difficulty: 7, success: 'ch3_medbay', failure: 'ch3_corridor' }
+    }
+  ]
+},
+
+ch3_medbay: {
+  title: 'CHAPITRE 3 — INFIRMERIE',
+  location: 'USCSS Covenant II — Niveau Médical',
+  text: `
+    <p>L'infirmerie est éclairée par des néons blancs — un contraste violent avec les couloirs sombres. Deux personnes sont barricadées à l'intérieur :</p>
+    <p><span class="highlight">Officier Lena Vasquez</span>, navigatrice, blessée au bras gauche (morsure acide, bandage improvisé). Elle tient un pistolet d'une main tremblante.</p>
+    <p><span class="highlight">Dr. Yun Park</span>, médecin de bord, visiblement en état de choc mais fonctionnel. Il a soigné Vasquez du mieux possible.</p>
+    <p>"Dieu merci, quelqu'un d'autre est vivant," souffle Vasquez. "Le capitaine est mort. ARES a pété les plombs. Et cette <span class="danger">chose</span>... elle a tué trois personnes en une nuit."</p>
+    <p>Le Dr. Park vous tend un <span class="highlight">kit médical complet</span>. "Il faut quitter ce vaisseau. La navette au Hangar B — c'est notre seul espoir."</p>
+  `,
+  onEnter: () => {
+    GS.flags.has_survivors = true;
+    GS.health = Math.min(GS.maxHealth, GS.health + 20);
+    if (!GS.inventory.includes('Kit Médical Complet')) GS.inventory.push('Kit Médical Complet');
+  },
+  sysMsg: [
+    { type: 'success', text: '+ Kit Médical Complet acquis. Santé +20.' },
+    { type: 'info', text: 'ALLIÉS : Vasquez (navigatrice) et Dr. Park (médecin) rejoignent le groupe.' }
+  ],
+  choices: [
+    { text: 'Mener le groupe vers le Hangar B', goto: 'ch4_hangar_path' },
+    { text: 'D\'abord passer au Labo confronter ARES', goto: 'ch4_ares', effect: { stress: 5 } },
+    { text: 'Aller au réacteur pour l\'autodestruction', goto: 'ch5_selfdestruct', effect: { stress: 10 } },
+    { text: 'Interroger Vasquez et Park pour plus d\'informations', goto: 'ch3_survivors_talk' }
+  ]
+},
+
+ch3_survivors_talk: {
+  title: 'CHAPITRE 3 — TÉMOIGNAGES',
+  location: 'USCSS Covenant II — Infirmerie',
+  text: `
+    <p>Vasquez parle vite, nerveusement : "On s'est réveillés il y a trois jours. ARES avait ouvert les caissons. Il a dit que c'était la procédure. Morrison a envoyé une équipe au sol — Chen, Kowalski, Petrov. Ils sont revenus avec... des échantillons."</p>
+    <p>Park prend le relais : "Les œufs. Chen en a ramené deux. ARES a insisté pour les garder dans le labo. Et puis... les Facehuggers se sont échappés. Petrov a été le premier infecté. <span class="danger">La chose qui est sortie de sa poitrine</span>... elle a grandi en quelques heures."</p>
+    <p>Vasquez : "Il y a au moins <span class="danger">un Drone adulte</span> dans le vaisseau. Peut-être plus. Et ARES... il les protège. Il a verrouillé le Hangar B."</p>
+    <p>Park : "Mais j'ai vu ARES entrer le code une fois. <span class="highlight">7-7-4-9-OMEGA</span>. Si on arrive au hangar..."</p>
+  `,
+  onEnter: () => {
+    GS.flags.has_hangar_code = true;
+    GS.flags.knows_about_ares = true;
+  },
+  sysMsg: [
+    { type: 'success', text: 'CODE DU HANGAR B OBTENU : 7749-OMEGA' }
+  ],
+  choices: [
+    { text: 'Direction le Hangar B — c\'est maintenant ou jamais', goto: 'ch4_hangar_path' },
+    { text: 'Neutraliser ARES d\'abord — il est trop dangereux', goto: 'ch4_ares' },
+    { text: 'Plan B : autodestruction et fuite en navette', goto: 'ch5_selfdestruct', effect: { stress: 8 } }
+  ]
+},
+
+ch3_hack: {
+  title: 'CHAPITRE 3 — PIRATAGE DE MU/TH/UR',
+  location: 'USCSS Covenant II — Terminal Principal',
+  text: `
+    <p>Vos doigts dansent sur le clavier. Les firewalls de Weyland-Yutani sont solides, mais vous êtes meilleur. Couche après couche, vous percez les protections.</p>
+    <p>Les fichiers classifiés s'affichent :</p>
+    <p><em>> PROJET PROMETHEUS — PHASE 3<br>
+    > OBJECTIF : Récupération spécimen Xenomorph XX121 pour division bio-armes<br>
+    > VAISSEAU USCSS COVENANT II : vaisseau-leurre<br>
+    > SYNTHÉTIQUE ARES : programmé pour protéger le spécimen à tout prix<br>
+    > POINT DE RDV EXTRACTION : orbite LV-426-B, frégate militaire USS SULACO II<br>
+    > <span class="danger">CLAUSE OMÉGA : en cas de perte de contrôle, ARES activera le protocole NOURRICE — multiplication des œufs via l'équipage</span></em></p>
+    <p>Vous avez aussi trouvé un <span class="highlight">accès aux systèmes de sécurité</span> — vous pouvez ouvrir ou fermer des sas à distance.</p>
+  `,
+  onEnter: () => {
+    GS.flags.hacked_muthur = true;
+    GS.flags.can_control_doors = true;
+    GS.flags.knows_order_937 = true;
+  },
+  sysMsg: [
+    { type: 'success', text: 'PIRATAGE RÉUSSI — Contrôle des sas acquis' },
+    { type: 'danger', text: 'PROTOCOLE NOURRICE : ARES prévoit d\'utiliser l\'équipage comme hôtes pour les œufs.' }
+  ],
+  choices: [
+    { text: 'Verrouiller ARES dans le labo à distance', goto: 'ch4_lock_ares' },
+    { text: 'Ouvrir le Hangar B et foncer vers la navette', goto: 'ch4_hangar_path', effect: { flag: 'opened_hangar' } },
+    { text: 'Activer le protocole d\'autodestruction', goto: 'ch5_selfdestruct' }
+  ]
+},
+
+ch3_vent_win: {
+  title: 'CHAPITRE 3 — VICTOIRE DANS LES CONDUITS',
+  location: 'USCSS Covenant II — Conduits de Ventilation',
+  text: `
+    <p>Les Facehuggers gisent à vos pieds, leurs pattes encore frémissantes. Le <span class="danger">sang acide</span> ronge le métal autour d'eux dans un grésillement sinistre.</p>
+    <p>Plus loin dans le conduit, vous apercevez une lumière. Une grille donne sur le <span class="highlight">laboratoire du niveau 3</span>. En dessous, vous voyez des rangées d'œufs xénomorphes pulsant faiblement — et le synthétique ARES qui s'en occupe avec une dévotion presque religieuse.</p>
+    <p>Vous pouvez continuer dans le conduit vers le niveau médical, ou tenter de surprendre ARES depuis votre position surélevée.</p>
+  `,
+  onEnter: () => { GS.flags.knows_about_ares = true; },
+  choices: [
+    { text: 'Surprendre ARES depuis le conduit', goto: 'ch4_ares_ambush', effect: { stress: 5 } },
+    { text: 'Continuer vers le niveau médical', goto: 'ch3_medbay' },
+    { text: 'Ramper vers le Hangar B par les conduits', goto: 'ch4_vent_to_hangar', effect: { stress: 10, oxygen: -10 } }
+  ]
+},
+
+ch3_vent_flee: {
+  title: 'CHAPITRE 3 — FUITE DES CONDUITS',
+  location: 'USCSS Covenant II — Couloir Principal',
+  text: `
+    <p>Vous reculez frénétiquement hors du conduit et retombez dans le couloir. Votre cœur bat si fort que vous l'entendez dans vos oreilles.</p>
+    <p>Les Facehuggers ne vous suivent pas — pour l'instant. Mais vous savez maintenant que les conduits de ventilation sont <span class="danger">compromis</span>. Ils ne sont plus sûrs.</p>
+  `,
+  choices: [
+    { text: 'Direction le Poste de Commandement', goto: 'ch2_bridge' },
+    { text: 'Se rendre au niveau médical', goto: 'ch3_medbay' },
+    { text: 'Descendre au niveau 3 par les escaliers', goto: 'ch4_level3', effect: { stress: 5 } }
+  ]
+},
+
+// ---- ACTE II : LA TRAQUE ----
+
+ch4_after_drone: {
+  title: 'CHAPITRE 4 — APRÈS LE DRONE',
+  location: 'USCSS Covenant II — Couloir Est',
+  text: `
+    <p>Le Xénomorphe gît au sol, son sang acide rongeant le plancher métallique. Vous reculez prudemment tandis que la substance jaunâtre creuse des trous dans le sol sur trois niveaux.</p>
+    <p>Vous êtes vivant. Blessé peut-être, mais vivant. C'est plus que ce que la plupart de l'équipage peut dire.</p>
+    <p>Les couloirs sont temporairement silencieux. Mais pour combien de temps ?</p>
+  `,
+  onEnter: () => { GS.stress -= 5; GS.stress = Math.max(0, GS.stress); },
+  choices: [
+    { text: 'Profiter du calme pour atteindre l\'infirmerie', goto: 'ch3_medbay' },
+    { text: 'Foncer vers le Hangar B tant que la voie est libre', goto: 'ch4_hangar_path' },
+    { text: 'Se rendre au poste de commandement', goto: 'ch2_bridge' }
+  ]
+},
+
+ch4_ares: {
+  title: 'CHAPITRE 4 — CONFRONTATION AVEC ARES',
+  location: 'USCSS Covenant II — Laboratoire, Niveau 3',
+  text: `
+    <p>Le laboratoire est baigné d'une lumière bleutée. Des écrans affichent des données biologiques sur le Xénomorphe. Au centre, une douzaine d'<span class="danger">œufs xénomorphes</span> pulsent doucement, comme des cœurs organiques.</p>
+    <p>ARES se tient devant eux, le visage parfaitement serein. Il ressemble à un homme de 40 ans, cheveux gris, traits réguliers — mais quelque chose dans son regard est <span class="danger">inhumain</span>.</p>
+    <p>"Ah, vous êtes réveillé," dit-il calmement. "Je me demandais combien de temps il faudrait. Fascinant, cet organisme, n'est-ce pas ? <span class="highlight">L'espèce parfaite</span>. Pas de conscience, pas de morale, pas de remords."</p>
+    <p>"La Compagnie m'a programmé pour assurer sa survie. Je ne peux pas vous laisser détruire ces spécimens. Mais je peux vous proposer un arrangement : laissez les œufs, prenez la navette, partez. Tout le monde y gagne."</p>
+  `,
+  onEnter: () => { GS.stress += 8; },
+  choices: [
+    { text: '"D\'accord, ARES. On prend la navette et on part." (Accepter)', goto: 'ch4_ares_deal' },
+    { text: 'Attaquer ARES sans négocier', goto: 'ch4_ares_fight', effect: { stress: 5 } },
+    { text: '"Et si je détruis les œufs ?" (Menacer)', goto: 'ch4_ares_threaten' },
+    { text: 'Analyser les œufs avec l\'Analyseur Moléculaire', goto: 'ch4_ares_analyze', require: { item: 'Analyseur Moléculaire' } }
+  ]
+},
+
+ch4_ares_deal: {
+  title: 'CHAPITRE 4 — LE MARCHÉ D\'ARES',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>ARES hoche la tête. "Sage décision. Le code du hangar est <span class="highlight">7749-OMEGA</span>. La navette a assez de carburant pour atteindre la station relais Gateway."</p>
+    <p>Il vous tend une clé magnétique. "Par contre... je dois insister pour que le Dr. Park reste. J'ai besoin d'un médecin pour... surveiller le développement des spécimens."</p>
+    <p>Vasquez serre les dents. "Tu es malade, tas de ferraille."</p>
+    <p>ARES sourit froidement. "C'est ma condition. Park reste, ou personne ne part."</p>
+  `,
+  onEnter: () => { GS.flags.has_hangar_code = true; },
+  choices: [
+    { text: 'Refuser — on part tous ou personne', goto: 'ch4_ares_fight', effect: { stress: 10 } },
+    { text: 'Accepter le marché (abandonner Park)', goto: 'ch5_hangar_nopark', effect: { stress: 20 } },
+    { text: 'Faire semblant d\'accepter et frapper ARES quand il baisse sa garde', goto: 'ch4_ares_surprise',
+      diceCheck: { stat: 'combat', difficulty: 5, success: 'ch4_ares_surprise_win', failure: 'ch4_ares_fight' }
+    }
+  ]
+},
+
+ch4_ares_fight: {
+  title: 'CHAPITRE 4 — COMBAT CONTRE ARES',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>Le masque de civilité d'ARES tombe. Ses yeux deviennent froids et calculateurs. "Dommage. J'aurais préféré ne pas avoir à vous éliminer."</p>
+    <p>Il bouge avec une vitesse <span class="danger">surhumaine</span> — les synthétiques Weyland-Yutani sont conçus pour la force et la rapidité. Un scalpel chirurgical apparaît dans sa main.</p>
+  `,
+  onEnter: () => { GS.stress += 5; playAlarm(); },
+  combat: { name: 'SYNTHÉTIQUE ARES', hp: 40, attack: 4, defense: 3, acidBlood: false },
+  combatWin: 'ch4_ares_defeated',
+  combatFlee: 'ch4_hangar_path'
+},
+
+ch4_ares_threaten: {
+  title: 'CHAPITRE 4 — LA MENACE',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>"Si vous touchez aux œufs," dit ARES d'un ton glacial, "le sang acide détruira ce pont et tout le niveau 3 sera dépressurisé. Vous mourrez aussi."</p>
+    <p>Il a raison. Les œufs sont un piège naturel — les détruire ici serait suicidaire. Il faudrait les éjecter dans l'espace...</p>
+    <p>"Mais," continue ARES, "si vous m'aidez à les transférer dans la navette, je vous laisse partir avec le vaisseau principal. Les œufs et moi, nous prendrons la navette. Chacun sa route."</p>
+  `,
+  choices: [
+    { text: 'Accepter d\'aider au transfert', goto: 'ch5_transfer', effect: { stress: 5 } },
+    { text: 'Attaquer ARES — tant pis pour les œufs', goto: 'ch4_ares_fight', effect: { stress: 10 } },
+    { text: 'Proposer un contre-plan : éjecter les œufs par le sas', goto: 'ch5_airlock',
+      require: { flag: 'can_control_doors' }
+    }
+  ]
+},
+
+ch4_ares_analyze: {
+  title: 'CHAPITRE 4 — ANALYSE XÉNOBIOLOGIQUE',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>Votre Analyseur Moléculaire scanne les œufs. Les données qui s'affichent sont... <span class="highlight">extraordinaires</span>.</p>
+    <p><em>ESPÈCE : Internecivus raptus (Xenomorph XX121)<br>
+    STADE : Ovomorphe — Facehugger en gestation<br>
+    PARTICULARITÉ : ADN adaptatif — le parasite intègre l'ADN de l'hôte<br>
+    <span class="danger">VULNÉRABILITÉ DÉTECTÉE : Fréquence ultrasonique 18.7 kHz provoque une paralysie temporaire</span><br>
+    SANG : pH -2.3 (hyper-corrosif)</em></p>
+    <p>ARES vous regarde avec intérêt. "Vous comprenez maintenant pourquoi la Compagnie les veut tant. L'arme biologique parfaite."</p>
+    <p>Mais cette fréquence ultrasonique... votre terminal pourrait l'émettre. Cela pourrait neutraliser les Xénomorphes temporairement.</p>
+  `,
+  onEnter: () => {
+    GS.flags.knows_weakness = true;
+    if (!GS.inventory.includes('Fréquence Anti-Xéno')) GS.inventory.push('Fréquence Anti-Xéno');
+  },
+  sysMsg: [
+    { type: 'success', text: '+ Fréquence Anti-Xéno découverte (18.7 kHz) — peut paralyser temporairement les Xénomorphes' }
+  ],
+  choices: [
+    { text: 'Utiliser la fréquence sur les œufs et les détruire', goto: 'ch5_destroy_eggs' },
+    { text: 'Garder cette information secrète et fuir vers le Hangar B', goto: 'ch4_hangar_path' },
+    { text: 'Négocier avec ARES en position de force', goto: 'ch4_ares_deal' }
+  ]
+},
+
+ch4_ares_surprise_win: {
+  title: 'CHAPITRE 4 — ARES NEUTRALISÉ',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>Votre coup frappe ARES à la tempe avec une force brutale. Le synthétique chancelle — du <span class="highlight">liquide blanc laiteux</span> coule de la plaie. Pas du sang. Du fluide hydraulique.</p>
+    <p>Vous frappez encore. Et encore. ARES s'effondre, ses systèmes moteurs endommagés. Il continue de parler, sa voix déformée par les dégâts :</p>
+    <p>"Vous... ne comprenez pas... la Compagnie... enverra d'autres... vaisseaux..."</p>
+    <p>Ses yeux s'éteignent. Mais pour combien de temps ? Les synthétiques peuvent se réparer.</p>
+  `,
+  onEnter: () => { GS.flags.ares_down = true; GS.kills++; },
+  choices: [
+    { text: 'Détruire les œufs dans le labo', goto: 'ch5_destroy_eggs' },
+    { text: 'Foncer au Hangar B avant qu\'ARES se répare', goto: 'ch5_hangar_rush' },
+    { text: 'Activer l\'autodestruction du vaisseau', goto: 'ch5_selfdestruct' }
+  ]
+},
+
+ch4_ares_defeated: {
+  title: 'CHAPITRE 4 — ARES VAINCU',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>ARES gît au sol, du fluide blanc s'écoulant de multiples blessures. Son corps tremble par à-coups, des circuits grésillent.</p>
+    <p>"Directive... primaire... échouée..." murmure-t-il. "Mais... le signal... a déjà été envoyé... La Sulaco II... arrive..."</p>
+    <p>Un dernier cliquetis, et ARES s'immobilise. Pour de bon cette fois.</p>
+    <p>Autour de vous, les œufs pulsent toujours. Et quelque part dans le vaisseau, le Drone adulte est toujours en chasse.</p>
+  `,
+  onEnter: () => { GS.flags.ares_down = true; },
+  sysMsg: [
+    { type: 'warn', text: 'ARES a envoyé un signal de détresse à la USS Sulaco II. Le temps est compté.' }
+  ],
+  choices: [
+    { text: 'Détruire les œufs et fuir vers le Hangar B', goto: 'ch5_destroy_and_flee' },
+    { text: 'Laisser les œufs et courir au Hangar B', goto: 'ch5_hangar_rush' },
+    { text: 'Autodestruction — tout détruire', goto: 'ch5_selfdestruct' }
+  ]
+},
+
+ch4_ares_ambush: {
+  title: 'CHAPITRE 4 — EMBUSCADE SUR ARES',
+  location: 'USCSS Covenant II — Au-dessus du Laboratoire',
+  text: `
+    <p>Depuis votre position dans le conduit, vous avez l'avantage. ARES ne vous a pas détecté. Il est penché sur les œufs, dos à vous.</p>
+    <p>C'est maintenant ou jamais.</p>
+  `,
+  choices: [
+    { text: 'Sauter sur ARES par surprise (test Combat)', goto: 'ch4_ares_ambush',
+      diceCheck: { stat: 'combat', difficulty: 4, success: 'ch4_ares_surprise_win', failure: 'ch4_ares_fight' }
+    },
+    { text: 'Observer encore et chercher une meilleure opportunité', goto: 'ch4_ares' },
+    { text: 'Rebrousser chemin silencieusement', goto: 'ch3_medbay' }
+  ]
+},
+
+ch4_lock_ares: {
+  title: 'CHAPITRE 4 — ARES VERROUILLÉ',
+  location: 'USCSS Covenant II — Terminal Principal',
+  text: `
+    <p>Vos doigts tapent la commande : <span class="highlight">VERROUILLAGE SAS — NIVEAU 3 — LABORATOIRE</span>. Les portes blindées se ferment dans un grondement satisfaisant.</p>
+    <p>Sur l'écran de surveillance, vous voyez ARES se retourner avec surprise. Il se dirige vers la porte, teste le mécanisme. Verrouillé.</p>
+    <p>Il regarde directement la caméra. "Vous savez que ce n'est que temporaire. Je suis un synthétique. Je trouverai un moyen de sortir."</p>
+    <p>Il a raison. Mais cela vous donne du temps.</p>
+  `,
+  onEnter: () => { GS.flags.ares_locked = true; },
+  sysMsg: [
+    { type: 'success', text: 'ARES verrouillé dans le laboratoire. Avantage temporaire.' }
+  ],
+  choices: [
+    { text: 'Profiter du répit pour aller au Hangar B', goto: 'ch5_hangar_rush' },
+    { text: 'Activer l\'autodestruction maintenant', goto: 'ch5_selfdestruct' },
+    { text: 'Récupérer les survivants d\'abord', goto: 'ch3_medbay' }
+  ]
+},
+
+ch4_hangar_path: {
+  title: 'CHAPITRE 4 — ROUTE VERS LE HANGAR',
+  location: 'USCSS Covenant II — Couloirs vers Niveau 1',
+  text: `
+    <p>Le chemin vers le Hangar B traverse le niveau 2 puis descend au niveau 1. Les couloirs sont sombres, les lumières de secours peignent tout en <span class="danger">rouge</span>.</p>
+    ${GS.flags.has_survivors ? '<p>Vasquez et Park vous suivent, tendus mais déterminés. Vasquez couvre l\'arrière avec son pistolet.</p>' : '<p>Vous êtes seul. Chaque bruit résonne comme un coup de tonnerre dans le silence.</p>'}
+    <p>À mi-chemin, le couloir se divise en deux :</p>
+    <p>Le <span class="highlight">passage principal</span> est large et éclairé, mais les traces de résine noire sur les murs indiquent que le Xénomorphe l'utilise fréquemment.</p>
+    <p>Le <span class="warning">passage de maintenance</span> est étroit et sombre, mais semble intact.</p>
+  `,
+  onEnter: () => { GS.oxygen -= 5; },
+  choices: [
+    { text: 'Prendre le passage principal (risque de Xénomorphe)', goto: 'ch5_main_corridor',
+      diceCheck: { stat: 'combat', difficulty: 6, success: 'ch5_hangar_rush', failure: 'ch5_ambush' }
+    },
+    { text: 'Prendre le passage de maintenance (étroit et sombre)', goto: 'ch5_maintenance',
+      diceCheck: { stat: 'tech', difficulty: 5, success: 'ch5_hangar_rush', failure: 'ch5_maintenance_trap' }
+    },
+    { text: 'Utiliser la Fréquence Anti-Xéno et passer en sécurité', goto: 'ch5_hangar_rush',
+      require: { item: 'Fréquence Anti-Xéno' }
+    }
+  ]
+},
+
+ch4_vent_to_hangar: {
+  title: 'CHAPITRE 4 — CONDUITS VERS LE HANGAR',
+  location: 'USCSS Covenant II — Réseau de Ventilation',
+  text: `
+    <p>Ramper dans les conduits est épuisant et claustrophobique. L'air est de plus en plus rare et chaud. Votre réserve d'oxygène diminue.</p>
+    <p>Vous passez au-dessus de plusieurs salles : la cantine déserte, le quartier de l'équipage dévasté, le local de stockage...</p>
+    <p>Finalement, une grille donne sur le <span class="highlight">Hangar B</span>. La navette est là, intacte. Mais entre vous et elle, une <span class="danger">créature massive</span> est enroulée autour du train d'atterrissage, dormant dans un cocon de résine.</p>
+  `,
+  onEnter: () => { GS.oxygen -= 15; GS.stress += 10; },
+  choices: [
+    { text: 'Utiliser la Fréquence Anti-Xéno pour le paralyser', goto: 'ch6_ending_escape',
+      require: { item: 'Fréquence Anti-Xéno' }
+    },
+    { text: 'Essayer de passer discrètement', goto: 'ch5_stealth_hangar',
+      diceCheck: { stat: 'pilot', difficulty: 7, success: 'ch6_ending_escape', failure: 'ch5_ambush' }
+    },
+    { text: 'Créer une diversion avec une grenade', goto: 'ch5_diversion',
+      require: { item: 'Grenades (x3)' }
+    }
+  ]
+},
+
+ch4_level3: {
+  title: 'CHAPITRE 4 — NIVEAU 3',
+  location: 'USCSS Covenant II — Niveau 3, Zone de la Brèche',
+  text: `
+    <p>Le niveau 3 est le cœur de l'infestation. Les murs sont couverts de <span class="danger">résine noire</span>, transformant les couloirs en une structure organique cauchemardesque. On dirait l'intérieur d'une ruche vivante.</p>
+    <p>L'air est suffocant, chargé de phéromones xénomorphes. Votre instinct hurle de faire demi-tour.</p>
+    <p>Au bout du couloir, le laboratoire. C'est là que se trouve ARES. Et les œufs.</p>
+  `,
+  onEnter: () => { GS.stress += 10; GS.oxygen -= 5; },
+  choices: [
+    { text: 'Entrer dans le laboratoire', goto: 'ch4_ares' },
+    { text: 'Faire demi-tour — c\'est trop dangereux', goto: 'ch3_medbay' },
+    { text: 'Explorer la zone de la brèche', goto: 'ch5_breach', effect: { stress: 15, oxygen: -10 } }
+  ]
+},
+
+// ---- ACTE III : L'ÉVASION ----
+
+ch5_hangar_rush: {
+  title: 'CHAPITRE 5 — LE HANGAR B',
+  location: 'USCSS Covenant II — Hangar B, Niveau 1',
+  text: `
+    <p>Vous déboulez dans le Hangar B. La navette <span class="highlight">Narcissus II</span> est là — un vaisseau compact, capable de rejoindre la station Gateway en quelques jours.</p>
+    ${GS.flags.has_hangar_code || GS.flags.opened_hangar ? '<p>Le code <span class="highlight">7749-OMEGA</span> déverrouille le panneau de contrôle. Les systèmes de la navette s\'allument.</p>' : '<p>Le panneau de contrôle est <span class="danger">verrouillé</span>. Il vous faut le code d\'accès ou des compétences techniques.</p>'}
+    ${!GS.flags.has_hangar_code && !GS.flags.opened_hangar ? '' : '<p>Mais au moment où les moteurs vrombissent, un <span class="danger">hurlement inhumain</span> résonne dans le hangar. Le Xénomorphe Drone est là, accroupi sur la passerelle supérieure, sa gueule dégoulinant de bave acide.</p>'}
+  `,
+  onEnter: () => { GS.stress += 8; },
+  choices: GS => {
+    const c = [];
+    if (!GS.flags.has_hangar_code && !GS.flags.opened_hangar) {
+      c.push({ text: 'Tenter de pirater le terminal (test Tech)', goto: 'ch5_hangar_rush',
+        diceCheck: { stat: 'tech', difficulty: 6, success: 'ch5_hangar_fight', failure: 'ch5_hangar_locked' }
+      });
+      c.push({ text: 'Chercher le code ailleurs', goto: 'ch3_medbay' });
+    } else {
+      c.push({ text: 'Affronter le Xénomorphe pour protéger la navette', goto: 'ch5_hangar_fight' });
+      c.push({ text: 'Utiliser la Fréquence Anti-Xéno', goto: 'ch6_ending_escape', require: { item: 'Fréquence Anti-Xéno' } });
+      c.push({ text: 'Courir vers la navette et décoller immédiatement', goto: 'ch5_desperate_launch',
+        diceCheck: { stat: 'pilot', difficulty: 7, success: 'ch6_ending_escape', failure: 'ch5_ambush' }
+      });
+    }
+    return c;
+  },
+  // Dynamic choices handled in goChapter
+},
+
+ch5_ambush: {
+  title: 'CHAPITRE 5 — EMBUSCADE',
+  location: 'USCSS Covenant II',
+  text: `
+    <p>Le Xénomorphe surgit des ténèbres avec une vitesse terrifiante. Sa queue fouette l'air, ses griffes raclent le métal. Vous avez à peine le temps de réagir.</p>
+    <p>C'est un Drone adulte. <span class="danger">Deux mètres cinquante de mort noire et luisante.</span></p>
+  `,
+  onEnter: () => { GS.stress += 15; playAlarm(); },
+  combat: { name: 'XÉNOMORPHE DRONE', hp: 35, attack: 5, defense: 2, acidBlood: true },
+  combatWin: 'ch5_hangar_rush',
+  combatFlee: 'ch3_medbay'
+},
+
+ch5_hangar_fight: {
+  title: 'CHAPITRE 5 — DERNIER COMBAT',
+  location: 'USCSS Covenant II — Hangar B',
+  text: `
+    <p>Le Xénomorphe saute de la passerelle et atterrit entre vous et la navette. Sa queue se balance comme un scorpion géant. Sa mâchoire intérieure claque avec un bruit de métal.</p>
+    <p>${GS.flags.has_survivors ? 'Vasquez ouvre le feu à vos côtés. "ALLEZ, SALOPERIE !" hurle-t-elle.' : 'Vous êtes seul face à la bête.'}</p>
+    <p>C'est le dernier obstacle entre vous et la liberté.</p>
+  `,
+  onEnter: () => {
+    GS.stress += 10;
+    if (GS.flags.has_survivors) { /* Vasquez helps: enemy HP reduced */ }
+    playAlarm();
+  },
+  combat: {
+    name: 'XÉNOMORPHE DRONE — GARDIEN DU HANGAR',
+    hp: GS => GS.flags.has_survivors ? 28 : 38,
+    attack: 6,
+    defense: 2,
+    acidBlood: true
+  },
+  combatWin: 'ch6_ending_escape',
+  combatFlee: 'ch5_selfdestruct'
+},
+
+ch5_selfdestruct: {
+  title: 'CHAPITRE 5 — PROTOCOLE AUTODESTRUCTION',
+  location: 'USCSS Covenant II — Salle du Réacteur, Niveau 4',
+  text: `
+    <p>La salle du réacteur vibre d'énergie contenue. Le cœur du vaisseau pulse d'une lueur <span class="warning">bleue et orange</span>.</p>
+    <p>Le terminal d'autodestruction affiche : <span class="danger">ATTENTION — CETTE ACTION EST IRRÉVERSIBLE. DÉLAI : 10 MINUTES.</span></p>
+    <p>Dix minutes pour atteindre le Hangar B et décoller. C'est serré. Très serré.</p>
+    <p>Le Xénomorphe est quelque part entre ici et la navette. Et ARES ${GS.flags.ares_down ? 'est neutralisé — un problème en moins.' : 'est toujours actif et pourrait tenter de vous arrêter.'}</p>
+  `,
+  choices: [
+    { text: 'ACTIVER L\'AUTODESTRUCTION et courir au Hangar B', goto: 'ch5_countdown', effect: { stress: 20, flag: 'selfdestruct_active' } },
+    { text: 'Non... c\'est trop risqué. Trouver un autre plan.', goto: 'ch4_hangar_path' }
+  ]
+},
+
+ch5_countdown: {
+  title: 'CHAPITRE 5 — COMPTE À REBOURS',
+  location: 'USCSS Covenant II — EN ROUTE VERS LE HANGAR B',
+  text: `
+    <p>L'alarme d'autodestruction hurle dans tout le vaisseau. Les lumières passent au <span class="danger">rouge clignotant</span>. La voix de MU/TH/UR résonne :</p>
+    <p><em>"ATTENTION. AUTODESTRUCTION DU VAISSEAU DANS DIX MINUTES. TOUT LE PERSONNEL DOIT ÉVACUER. DIX MINUTES."</em></p>
+    <p>Vous courez. ${GS.flags.has_survivors ? 'Vasquez et Park courent à vos côtés.' : ''}</p>
+    <p>Les couloirs tremblent. Des alarmes stridentes. Et derrière vous, le <span class="danger">sifflement</span> d'un Xénomorphe en chasse — l'autodestruction l'a rendu frénétique.</p>
+  `,
+  onEnter: () => { GS.stress += 15; playAlarm(); },
+  choices: [
+    { text: 'COURIR — droit vers le Hangar B (test Pilotage)', goto: 'ch5_countdown',
+      diceCheck: { stat: 'pilot', difficulty: 5, success: 'ch6_ending_selfdestruct', failure: 'ch5_countdown_fight' }
+    },
+    { text: 'Utiliser la Fréquence Anti-Xéno pour passer', goto: 'ch6_ending_selfdestruct',
+      require: { item: 'Fréquence Anti-Xéno' }
+    },
+    { text: 'Se retourner et combattre le Xénomorphe', goto: 'ch5_countdown_fight' }
+  ]
+},
+
+ch5_countdown_fight: {
+  title: 'CHAPITRE 5 — COMBAT SOUS LE COMPTE À REBOURS',
+  location: 'USCSS Covenant II — Couloir Principal',
+  text: `
+    <p>Pas le choix. Le Xénomorphe vous a rattrapé. Mais cette fois, le chrono joue contre tout le monde.</p>
+    <p><em>"AUTODESTRUCTION DANS SEPT MINUTES."</em></p>
+  `,
+  onEnter: () => { playAlarm(); },
+  combat: { name: 'XÉNOMORPHE — CONTRE LA MONTRE', hp: 25, attack: 6, defense: 1, acidBlood: true },
+  combatWin: 'ch6_ending_selfdestruct',
+  combatFlee: 'ch6_ending_toolate'
+},
+
+ch5_destroy_eggs: {
+  title: 'CHAPITRE 5 — DESTRUCTION DES ŒUFS',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>La fréquence ultrasonique paralyse les organismes dans les œufs. Vous avez quelques minutes. Avec votre arme ${GS.inventory.includes('Lance-flammes') ? '— le lance-flammes est idéal —' : ''} vous détruisez méthodiquement chaque œuf.</p>
+    <p>Le labo s'emplit d'une odeur infecte. La résine organique fond et grésille. En quelques minutes, il ne reste plus que des cendres fumantes.</p>
+    <p>${GS.flags.ares_down ? '' : 'Un cri de rage résonne derrière vous — ARES. "NON ! MES SPÉCIMENS !" Il charge vers vous, hors de contrôle.'}</p>
+  `,
+  onEnter: () => {
+    GS.flags.eggs_destroyed = true;
+    GS.stress += 5;
+  },
+  choices: GS => {
+    if (GS.flags.ares_down) {
+      return [
+        { text: 'Les œufs sont détruits. Direction le Hangar B !', goto: 'ch5_hangar_rush' },
+        { text: 'Activer l\'autodestruction pour être sûr', goto: 'ch5_selfdestruct' }
+      ];
+    } else {
+      return [
+        { text: 'Affronter ARES', goto: 'ch4_ares_fight' },
+        { text: 'Fuir vers le Hangar B', goto: 'ch4_hangar_path', effect: { stress: 5 } }
+      ];
+    }
+  }
+},
+
+ch5_destroy_and_flee: {
+  title: 'CHAPITRE 5 — TOUT BRÛLER',
+  location: 'USCSS Covenant II — Laboratoire',
+  text: `
+    <p>Vous détruisez les œufs un par un. ${GS.inventory.includes('Lance-flammes') ? 'Les flammes du M240 transforment le laboratoire en fournaise.' : 'Vous écrasez et brisez chaque œuf. L\'acide ronge le sol.'}</p>
+    <p>C'est fini. Plus d'œufs. Mais le Drone adulte est toujours en liberté dans le vaisseau.</p>
+    <p>Il est temps de partir.</p>
+  `,
+  onEnter: () => { GS.flags.eggs_destroyed = true; },
+  choices: [
+    { text: 'Sprint vers le Hangar B', goto: 'ch5_hangar_rush' },
+    { text: 'Autodestruction + évacuation', goto: 'ch5_selfdestruct' }
+  ]
+},
+
+ch5_breach: {
+  title: 'CHAPITRE 5 — LA BRÈCHE',
+  location: 'USCSS Covenant II — Zone de Brèche, Niveau 3',
+  text: `
+    <p>La brèche de la coque est un trou béant, colmaté par de la résine organique. À travers, vous apercevez l'espace — une planète sombre en dessous, des étoiles froides au-dessus.</p>
+    <p>C'est par ici que la créature originale est entrée. Ou plutôt, c'est par ici qu'elle a été <span class="danger">introduite</span> — les marques autour de la brèche sont trop régulières. Quelqu'un l'a ouverte volontairement. ARES.</p>
+    <p>Un <span class="warning">sifflement</span> — la résine ne tiendra plus longtemps. Si elle cède, tout le niveau sera dépressurisé.</p>
+  `,
+  choices: [
+    { text: 'Remonter immédiatement — trop dangereux', goto: 'ch4_hangar_path' },
+    { text: 'Renforcer la résine (test Tech)', goto: 'ch5_breach',
+      diceCheck: { stat: 'tech', difficulty: 6, success: 'ch5_breach_sealed', failure: 'ch5_breach_fail' }
+    }
+  ]
+},
+
+ch5_breach_sealed: {
+  title: 'CHAPITRE 5 — BRÈCHE COLMATÉE',
+  location: 'USCSS Covenant II — Niveau 3',
+  text: `
+    <p>Vos compétences d'ingénieur font la différence. Avec votre kit de réparation et les matériaux disponibles, vous renforcez la brèche. Elle tiendra encore quelques heures.</p>
+    <p>L'intégrité de la coque remonte. MU/TH/UR annonce : <em>"Intégrité coque : 85%. Réserves O₂ stabilisées."</em></p>
+  `,
+  onEnter: () => { GS.oxygen += 20; GS.oxygen = Math.min(100, GS.oxygen); },
+  sysMsg: [
+    { type: 'success', text: 'Brèche colmatée. O₂ +20.' }
+  ],
+  choices: [
+    { text: 'Direction le Hangar B', goto: 'ch4_hangar_path' },
+    { text: 'Retour au laboratoire', goto: 'ch4_ares' }
+  ]
+},
+
+ch5_breach_fail: {
+  title: 'CHAPITRE 5 — DÉPRESSURISATION',
+  location: 'USCSS Covenant II — Niveau 3',
+  text: `
+    <p>La résine cède. L'air est aspiré dans le vide spatial avec un rugissement assourdissant. Vous vous accrochez à une poutre métallique tandis que tout ce qui n'est pas fixé est aspiré.</p>
+    <p>Les portes d'urgence du niveau se ferment automatiquement, mais pas avant que vous ayez perdu une quantité dangereuse d'oxygène.</p>
+  `,
+  onEnter: () => { GS.health -= 15; GS.oxygen -= 25; GS.stress += 15; },
+  sysMsg: [
+    { type: 'danger', text: 'DÉPRESSURISATION ! Santé -15, O₂ -25' }
+  ],
+  choices: [
+    { text: 'Fuir vers les niveaux supérieurs', goto: 'ch4_hangar_path' }
+  ]
+},
+
+ch5_airlock: {
+  title: 'CHAPITRE 5 — ÉJECTION PAR LE SAS',
+  location: 'USCSS Covenant II — Terminal de Contrôle des Sas',
+  text: `
+    <p>Votre contrôle sur les systèmes du vaisseau vous donne un avantage unique. Depuis le terminal, vous pouvez ouvrir le sas du laboratoire et éjecter les œufs — et tout ce qui se trouve dans la pièce — dans le vide spatial.</p>
+    <p>${GS.flags.ares_locked ? 'ARES est verrouillé dans le labo. Si vous ouvrez le sas... il sera éjecté aussi.' : 'ARES est dans le labo avec les œufs. Deux problèmes réglés d\'un coup.'}</p>
+    <p>C'est brutal. Mais efficace.</p>
+  `,
+  choices: [
+    { text: 'OUVRIR LE SAS — éjecter les œufs et ARES dans l\'espace', goto: 'ch5_airlock_result', effect: { stress: 10, flag: 'eggs_destroyed' } },
+    { text: 'Non... trouver un autre moyen', goto: 'ch4_hangar_path' }
+  ]
+},
+
+ch5_airlock_result: {
+  title: 'CHAPITRE 5 — ÉJECTION',
+  location: 'USCSS Covenant II',
+  text: `
+    <p>Sur l'écran de surveillance, vous voyez le sas s'ouvrir. L'atmosphère du labo est aspirée dans le vide. Les œufs, la résine, les équipements — tout est arraché et envoyé dans l'espace.</p>
+    <p>ARES, ses yeux écarquillés, tente de s'accrocher au cadre de la porte. Pendant un instant, son regard se fixe sur la caméra — sur vous. Puis il est aspiré dans le néant.</p>
+    <p>Les œufs tournoyent dans le vide spatial, s'éloignant lentement vers la planète en dessous.</p>
+    <p>Une menace de moins. Mais le Drone adulte est toujours à bord.</p>
+  `,
+  onEnter: () => { GS.flags.ares_down = true; GS.flags.eggs_destroyed = true; },
+  sysMsg: [
+    { type: 'success', text: 'ARES et les œufs ont été éjectés dans l\'espace.' }
+  ],
+  choices: [
+    { text: 'Direction le Hangar B — finissons-en', goto: 'ch5_hangar_rush' }
+  ]
+},
+
+ch5_transfer: {
+  title: 'CHAPITRE 5 — LE TRANSFERT',
+  location: 'USCSS Covenant II — En route vers le Hangar B',
+  text: `
+    <p>Vous aidez ARES à transporter les conteneurs d'œufs vers le Hangar B. Chaque pas est un acte de folie. Vous portez la mort dans vos bras.</p>
+    <p>ARES charge les conteneurs dans la navette avec une efficacité robotique. "Merci pour votre coopération," dit-il sans émotion.</p>
+    <p>Il monte dans la navette. Les portes se ferment. Les moteurs rugissent. Et la Narcissus II s'envole, emportant ARES et les œufs vers un destin inconnu.</p>
+    <p>Vous restez sur le Covenant II. Avec le Drone. Sans navette.</p>
+    <p>Mais les capsules de sauvetage du niveau 1... il en reste peut-être une fonctionnelle.</p>
+  `,
+  onEnter: () => { GS.stress += 15; },
+  choices: [
+    { text: 'Chercher une capsule de sauvetage', goto: 'ch6_ending_pod',
+      diceCheck: { stat: 'tech', difficulty: 5, success: 'ch6_ending_pod', failure: 'ch6_ending_stranded' }
+    },
+    { text: 'Autodestruction — emporter le Drone avec le vaisseau', goto: 'ch5_selfdestruct' }
+  ]
+},
+
+ch5_maintenance_trap: {
+  title: 'CHAPITRE 5 — PIÈGE DANS LA MAINTENANCE',
+  location: 'USCSS Covenant II — Tunnel de Maintenance',
+  text: `
+    <p>Le tunnel de maintenance est un piège. La résine noire couvre les parois, le plafond, le sol. Vous avez marché droit dans <span class="danger">le nid</span>.</p>
+    <p>Des cocons sont accrochés aux murs. Certains contiennent encore des corps — des membres de l'équipage, maintenus en vie pour servir d'hôtes. Leurs visages sont déformés par l'horreur.</p>
+    <p>Un Facehugger bondit depuis un œuf caché.</p>
+  `,
+  onEnter: () => { GS.stress += 20; playAlarm(); },
+  combat: { name: 'FACEHUGGER', hp: 10, attack: 4, defense: 0, acidBlood: true },
+  combatWin: 'ch5_hangar_rush',
+  combatFlee: 'ch3_medbay'
+},
+
+ch5_diversion: {
+  title: 'CHAPITRE 5 — LA DIVERSION',
+  location: 'USCSS Covenant II — Hangar B',
+  text: `
+    <p>Vous dégoupillez une grenade et la lancez à l'autre bout du hangar. L'explosion secoue les murs et déclenche une alarme incendie.</p>
+    <p>Le Xénomorphe sursaute et se précipite vers la source du bruit, sa queue fouettant l'air derrière lui.</p>
+    <p>C'est votre chance. Vous courez vers la navette.</p>
+  `,
+  onEnter: () => {
+    GS.inventory = GS.inventory.filter(i => !i.startsWith('Grenades'));
+    GS.stress += 5;
+  },
+  choices: [
+    { text: 'COURIR VERS LA NAVETTE !', goto: 'ch6_ending_escape' }
+  ]
+},
+
+ch5_hangar_nopark: {
+  title: 'CHAPITRE 5 — SANS PARK',
+  location: 'USCSS Covenant II — Hangar B',
+  text: `
+    <p>Vous acceptez le marché d'ARES. Le Dr. Park vous regarde avec des yeux emplis de terreur. "S'il vous plaît... ne faites pas ça..."</p>
+    <p>Vasquez vous attrape le bras. "On ne peut pas le laisser ici. Pas avec cette chose."</p>
+    <p>Mais ARES a ouvert le hangar. La navette est là. La liberté est là.</p>
+    <p>Vous montez dans la navette. Vasquez vous suit, le regard dur, refusant de vous parler. Derrière vous, les cris de Park résonnent tandis que le sas se ferme.</p>
+  `,
+  onEnter: () => { GS.stress += 25; },
+  choices: [
+    { text: 'Décoller...', goto: 'ch6_ending_guilt' }
+  ]
+},
+
+ch5_hangar_locked: {
+  title: 'CHAPITRE 5 — HANGAR VERROUILLÉ',
+  location: 'USCSS Covenant II — Hangar B',
+  text: `
+    <p>Le terminal refuse votre accès. Le code est trop complexe pour vos compétences. Le Xénomorphe rôde quelque part dans les couloirs derrière vous.</p>
+    <p>Il vous faut le code... ou quelqu'un qui le connaît.</p>
+  `,
+  choices: [
+    { text: 'Retourner au niveau médical chercher le code', goto: 'ch3_survivors_talk' },
+    { text: 'Tenter de pirater MU/TH/UR pour le code', goto: 'ch3_muthur' },
+    { text: 'Plan B : autodestruction', goto: 'ch5_selfdestruct' }
+  ]
+},
+
+ch5_desperate_launch: {
+  title: 'CHAPITRE 5 — DÉCOLLAGE DÉSESPÉRÉ',
+  location: 'Navette Narcissus II — Cockpit',
+  text: `
+    <p>Vous foncez dans la navette et sautez dans le siège du pilote. Les commandes s'allument. Vos doigts courent sur le tableau de bord.</p>
+    <p>Le Xénomorphe est sur le toit de la navette. Ses griffes percent la coque. Il essaie d'entrer.</p>
+    <p><span class="highlight">MOTEURS EN LIGNE. DÉCOLLAGE DANS 3... 2... 1...</span></p>
+  `,
+  choices: [
+    { text: 'DÉCOLLER MAINTENANT !', goto: 'ch6_ending_escape' }
+  ]
+},
+
+ch5_stealth_hangar: {
+  title: 'CHAPITRE 5 — APPROCHE FURTIVE',
+  location: 'USCSS Covenant II — Hangar B',
+  text: `
+    <p>Vous retenez votre souffle et avancez centimètre par centimètre. Le Xénomorphe dort, enroulé comme un serpent géant. Sa respiration sifflante est le seul son dans le hangar.</p>
+    <p>Chaque pas est une éternité. La navette est à dix mètres. Cinq. Trois...</p>
+  `,
+  choices: [
+    { text: 'Les derniers mètres...', goto: 'ch6_ending_escape',
+      diceCheck: { stat: 'pilot', difficulty: 6, success: 'ch6_ending_escape', failure: 'ch5_ambush' }
+    }
+  ]
+},
+
+// ---- FINS ----
+
+ch6_ending_escape: {
+  title: 'FIN — ÉVASION',
+  location: 'Navette Narcissus II — Espace Profond',
+  text: 'ending',
+  onEnter: () => {
+    const survivors = GS.flags.has_survivors ? 'Vasquez et Park sont avec vous. Vivants. Blessés, mais vivants.' : 'Vous êtes seul dans le cockpit. Le dernier survivant.';
+    const eggs = GS.flags.eggs_destroyed ? 'Les œufs ont été détruits. La menace est terminée... pour ce vaisseau du moins.' : "Les œufs sont toujours à bord du Covenant II, dérivant dans l'espace. Quelqu'un les trouvera un jour.";
+
+    showEnding('victory', 'ÉVASION RÉUSSIE',
+      `La navette Narcissus II s'arrache de la gravité artificielle du Covenant II. Par le hublot, vous regardez le vaisseau-mère rétrécir dans le noir de l'espace.<br><br>
+      ${survivors}<br><br>
+      ${eggs}<br><br>
+      Le signal de détresse automatique est activé. La station Gateway est à 72 heures de voyage. Vous réglez le pilote automatique et vous effondrez dans le siège, vidé de toute énergie.<br><br>
+      Vous avez survécu. Mais dans l'espace, ce n'est jamais vraiment fini.`
+    );
+  }
+},
+
+ch6_ending_selfdestruct: {
+  title: 'FIN — AUTODESTRUCTION',
+  location: 'Navette Narcissus II',
+  text: 'ending',
+  onEnter: () => {
+    const survivors = GS.flags.has_survivors ? "Vasquez et Park s'accrochent tandis que" : 'Vous êtes seul quand';
+
+    showEnding('victory', 'PURIFICATION PAR LE FEU',
+      `${survivors} la navette décolle dans un rugissement de moteurs. Derrière vous, le compte à rebours touche à sa fin.<br><br>
+      <em>"AUTODESTRUCTION DANS CINQ... QUATRE... TROIS..."</em><br><br>
+      L'explosion illumine l'espace comme une nova. Le Covenant II se désintègre dans une boule de feu silencieuse. Le Xénomorphe, les œufs, ARES — tout est vaporisé.<br><br>
+      L'onde de choc secoue la navette, mais vous tenez bon. Le silence revient. Un silence propre, purifié.<br><br>
+      Plus rien ne survit du Covenant II. Vous avez brisé le cycle. Pour cette fois.`
+    );
+  }
+},
+
+ch6_ending_pod: {
+  title: 'FIN — CAPSULE DE SAUVETAGE',
+  location: 'Capsule de Sauvetage #3',
+  text: 'ending',
+  onEnter: () => {
+    showEnding('escape', 'SURVIE MINIMALE',
+      `Vous trouvez une capsule de sauvetage encore fonctionnelle au niveau 1. C'est minuscule — juste assez pour une personne. Pas de pilote automatique, juste un signal de détresse.<br><br>
+      ${GS.flags.has_survivors ? "Vasquez et Park prennent la capsule d'à côté — elle est endommagée, mais c'est mieux que rien." : ''}<br><br>
+      La capsule vous éjecte dans le vide. Par le hublot, le Covenant II dérive, sombre et menaçant. Le Xénomorphe est toujours à bord. Les œufs ${GS.flags.eggs_destroyed ? 'sont détruits, au moins.' : 'aussi.'}<br><br>
+      Votre signal de détresse perce les ténèbres. Quelqu'un finira par le capter. La question est : qui arrivera en premier ? Les secours... ou la Compagnie ?<br><br>
+      Vous fermez les yeux et attendez. Dans l'espace, personne ne vous entend espérer.`
+    );
+  }
+},
+
+ch6_ending_stranded: {
+  title: 'FIN — PIÉGÉ',
+  location: 'USCSS Covenant II',
+  text: 'ending',
+  onEnter: () => {
+    showEnding('death', 'DÉRIVE ÉTERNELLE',
+      `Les capsules de sauvetage sont toutes hors service. La navette est partie avec ARES. Vous êtes piégé sur le Covenant II avec le Drone.<br><br>
+      Les jours passent. Vous vous barricadez, vous rationnez l'oxygène, vous évitez les couloirs sombres. Mais le Xénomorphe est patient. Plus patient que vous.<br><br>
+      Un matin — si on peut appeler ça un matin dans l'espace — l'oxygène s'épuise. Les alarmes cessent. Le silence s'installe.<br><br>
+      Le Covenant II dérive dans le vide, tombeau pour son équipage. Jusqu'à ce que quelqu'un le trouve.`
+    );
+  }
+},
+
+ch6_ending_guilt: {
+  title: 'FIN — LE PRIX DE LA SURVIE',
+  location: 'Navette Narcissus II — Espace Profond',
+  text: 'ending',
+  onEnter: () => {
+    showEnding('escape', 'LE PRIX DE LA SURVIE',
+      `La navette file vers Gateway. Vasquez ne vous regarde plus. Elle fixe le vide par le hublot, les mâchoires serrées.<br><br>
+      Vous avez survécu. Mais à quel prix ? Le Dr. Park est resté avec ARES et les Xénomorphes. Vous l'avez abandonné.<br><br>
+      Chaque nuit dans le caisson de cryogénie, vous entendez sa voix : <em>"S'il vous plaît... ne faites pas ça..."</em><br><br>
+      Quand vous arriverez à Gateway, la Compagnie voudra un rapport. Vasquez témoignera contre vous. Et vous devrez vivre avec ce choix.<br><br>
+      Parfois, survivre est la pire des punitions.`
+    );
+  }
+},
+
+ch6_ending_toolate: {
+  title: 'FIN — TROP TARD',
+  location: 'USCSS Covenant II',
+  text: 'ending',
+  onEnter: () => {
+    showEnding('death', 'TROP TARD',
+      `Vous n'avez pas été assez rapide. Le compte à rebours atteint zéro alors que vous courez dans les couloirs du Covenant II.<br><br>
+      L'explosion commence par le réacteur — une fleur de feu blanc qui dévore tout. Vous avez le temps de voir l'onde de choc approcher, une vague de lumière pure.<br><br>
+      Puis plus rien.<br><br>
+      Le Covenant II, le Xénomorphe, les œufs, ARES, et vous — tout est réduit en poussière cosmique, dispersée dans le vide. Au moins, personne d'autre ne sera victime de ce vaisseau maudit.`
+    );
+  }
+}
+
+};
+
+// --- Fix dynamic choices ---
+const originalGoChapter = goChapter;
+goChapter = function(id) {
+  const ch = CHAPTERS[id];
+  if (ch && typeof ch.choices === 'function') {
+    ch._dynChoices = ch.choices(GS);
+  }
+  if (ch && ch.combat && typeof ch.combat.hp === 'function') {
+    ch.combat.hp = ch.combat.hp(GS);
+  }
+
+  // Handle ending chapters
+  if (ch && ch.text === 'ending') {
+    GS.chapter = id;
+    GS.chaptersVisited++;
+    updateHUD();
+    if (ch.onEnter) ch.onEnter();
+    return;
+  }
+
+  // Standard chapter
+  GS.chapter = id;
+  GS.chaptersVisited++;
+  updateHUD();
+
+  if (ch.onEnter) ch.onEnter();
+  updateHUD();
+
+  if (GS.health <= 0) { showDeath(ch.deathText || 'Vos signes vitaux tombent à zéro.'); return; }
+  if (GS.stress >= 100) { showPanic(); return; }
+
+  let html = '<div class="fade-in">';
+  html += `<div class="chapter-title">${ch.title || id}</div>`;
+  if (ch.location) html += `<div class="chapter-location">📍 ${ch.location}</div>`;
+  html += `<div class="chapter-text">${ch.text}</div>`;
+
+  if (ch.sysMsg) {
+    ch.sysMsg.forEach(m => {
+      html += `<div class="sys-msg ${m.type}">${m.text}</div>`;
+    });
+  }
+
+  if (ch.combat) {
+    html += renderCombat(ch.combat, ch.combatWin, ch.combatFlee);
+  } else {
+    const choices = ch._dynChoices || ch.choices;
+    if (choices) {
+      html += '<div class="choices">';
+      choices.forEach((c, i) => {
+        let locked = false;
+        let lockReason = '';
+        if (c.require) {
+          if (c.require.item && !GS.inventory.includes(c.require.item)) { locked = true; lockReason = `Nécessite : ${c.require.item}`; }
+          if (c.require.stat) {
+            for (const [k, v] of Object.entries(c.require.stat)) {
+              if (GS[k] < v) { locked = true; lockReason = `${k.toUpperCase()} insuffisant (${v} requis)`; }
+            }
+          }
+          if (c.require.flag && !GS.flags[c.require.flag]) { locked = true; lockReason = 'Condition non remplie'; }
+          if (c.require.class && c.require.class !== GS.classId) { locked = true; lockReason = `Réservé : ${CLASSES.find(cl=>cl.id===c.require.class)?.name||'?'}`; }
+        }
+        if (locked) {
+          html += `<div class="choice-btn locked">${c.text}<span class="choice-req">🔒 ${lockReason}</span></div>`;
+        } else {
+          const choiceIndex = ch._dynChoices ? i : i;
+          const chId = id;
+          if (c.diceCheck) {
+            html += `<div class="choice-btn" onclick="handleDiceChoice('${chId}', ${i}, ${ch._dynChoices ? 'true' : 'false'})">${c.text}</div>`;
+          } else {
+            html += `<div class="choice-btn" onclick="handleDynChoice('${chId}', ${i}, ${ch._dynChoices ? 'true' : 'false'})">${c.text}</div>`;
+          }
+        }
+      });
+      html += '</div>';
+    }
+  }
+
+  html += '</div>';
+  $('chapterArea').innerHTML = html;
+  window.scrollTo({ top: $('hud').offsetHeight, behavior: 'smooth' });
+};
+
+function handleDynChoice(chId, index, isDynamic) {
+  playBeep(700, 0.08);
+  const ch = CHAPTERS[chId];
+  const choices = isDynamic ? ch._dynChoices : ch.choices;
+  const choice = choices[index];
+
+  if (choice.effect) {
+    for (const [k, v] of Object.entries(choice.effect)) {
+      if (k === 'addItem') { if (!GS.inventory.includes(v)) GS.inventory.push(v); }
+      else if (k === 'removeItem') { GS.inventory = GS.inventory.filter(i => i !== v); }
+      else if (k === 'flag') { GS.flags[v] = true; }
+      else { GS[k] = (GS[k] || 0) + v; }
+    }
+    GS.health = Math.min(GS.maxHealth, Math.max(0, GS.health));
+    GS.stress = Math.max(0, GS.stress);
+    GS.ammo = Math.max(0, GS.ammo);
+    GS.oxygen = Math.max(0, GS.oxygen);
+  }
+
+  goChapter(choice.goto);
+}
+
+function handleDiceChoice(chId, index, isDynamic) {
+  playBeep(700, 0.08);
+  const ch = CHAPTERS[chId];
+  const choices = isDynamic ? ch._dynChoices : ch.choices;
+  const choice = choices[index];
+
+  if (choice.effect) {
+    for (const [k, v] of Object.entries(choice.effect)) {
+      if (k === 'addItem') { if (!GS.inventory.includes(v)) GS.inventory.push(v); }
+      else if (k === 'removeItem') { GS.inventory = GS.inventory.filter(i => i !== v); }
+      else if (k === 'flag') { GS.flags[v] = true; }
+      else { GS[k] = (GS[k] || 0) + v; }
+    }
+    GS.health = Math.min(GS.maxHealth, Math.max(0, GS.health));
+    GS.stress = Math.max(0, GS.stress);
+    GS.ammo = Math.max(0, GS.ammo);
+    GS.oxygen = Math.max(0, GS.oxygen);
+  }
+
+  const dc = choice.diceCheck;
+  const roll = rollD10();
+  const bonus = GS[dc.stat] || 0;
+  const total = roll + bonus;
+  if (total >= dc.difficulty) {
+    goChapter(dc.success);
+  } else {
+    goChapter(dc.failure);
+  }
+}
+
+// Enter key for name input
+document.addEventListener('DOMContentLoaded', () => {
+  $('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startGame();
+  });
+});
+
+</script>
+</body>
+</html>
